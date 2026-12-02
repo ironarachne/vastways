@@ -1,3 +1,7 @@
+import { gregorianDayNumber, type GregorianDate } from './gregorian_date';
+
+export type { GregorianDate } from './gregorian_date';
+
 export type CalendarEvent = {
   name: string;
   description: string;
@@ -30,7 +34,7 @@ export type CalendarDate = {
 };
 
 export type Calendar = {
-  gregorianBaseDate: Date | null; // The starting date of the calendar system in the Gregorian calendar
+  gregorianBaseDate: GregorianDate | null; // The starting date of the calendar system in the Gregorian calendar
   yearLengthInDays: number;
   dayLengthInHours: number;
   daysInWeek: number;
@@ -42,7 +46,7 @@ export type Calendar = {
 
 export function getGregorianCalendar(): Calendar {
   return {
-    gregorianBaseDate: new Date(0, 0, 0),
+    gregorianBaseDate: { year: 0, month: 1, day: 1 },
     yearLengthInDays: 365,
     dayLengthInHours: 24,
     daysInWeek: 7,
@@ -102,23 +106,36 @@ export function getEventsForDay(calendar: Calendar, dayOfYear: number): Calendar
 }
 
 export function convertGregorianDateToCalendarDate(
-  gregorianDate: Date,
+  gregorianDate: GregorianDate | Date,
   calendar: Calendar,
 ): CalendarDate {
   if (calendar.gregorianBaseDate === null) {
     throw new Error('Calendar does not have a Gregorian base date set.');
   }
 
-  const timeDiff = gregorianDate.getTime() - calendar.gregorianBaseDate.getTime();
-  const daysSinceBase = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  const dayOfYear = (daysSinceBase % calendar.yearLengthInDays) + 1;
+  const date =
+    'year' in gregorianDate
+      ? gregorianDate
+      : {
+          year: gregorianDate.getUTCFullYear(),
+          month: gregorianDate.getUTCMonth() + 1,
+          day: gregorianDate.getUTCDate(),
+        };
+  const targetDay = gregorianDayNumber(date);
+  const baseDay = gregorianDayNumber(calendar.gregorianBaseDate);
+  if (baseDay === null || targetDay === null) {
+    throw new Error('Expected a valid Gregorian date for the input and calendar anchor.');
+  }
 
+  const daysSinceBase = targetDay - baseDay;
+  const year = Math.floor(daysSinceBase / calendar.yearLengthInDays);
+  const dayOfYear = daysSinceBase - year * calendar.yearLengthInDays + 1;
   const month = getMonthForDay(calendar, dayOfYear);
   const dayOfMonth = dayOfYear - month.startDay + 1;
   const dayOfWeek = getDayOfWeek(calendar, dayOfYear);
 
   return {
-    year: Math.floor(daysSinceBase / calendar.yearLengthInDays),
+    year,
     month: month,
     dayOfMonth: dayOfMonth,
     dayOfYear: dayOfYear,
