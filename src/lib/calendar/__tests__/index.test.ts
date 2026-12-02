@@ -1,3 +1,4 @@
+import { stripFunctionValuesDeep } from '$lib/persistent_save';
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   getGregorianCalendar,
@@ -59,16 +60,56 @@ describe('Calendar utilities', () => {
   });
 
   describe('convertGregorianDateToCalendarDate', () => {
-    it('converts a Gregorian date to calendar date', () => {
-      // Gregorian base date is 0/0/0, so 1/1/1970 is 719528 days after base
-      const testDate = new Date(1970, 0, 1);
-      const calDate = convertGregorianDateToCalendarDate(testDate, calendar);
-      expect(calDate.dayOfYear).toBeGreaterThanOrEqual(1);
-      expect(calDate.dayOfYear).toBeLessThanOrEqual(365);
-      expect(calDate.month).toBeDefined();
-      expect(calDate.dayOfMonth).toBeGreaterThanOrEqual(1);
-      expect(calDate.dayOfWeek).toBeDefined();
+    it('maps January 1 of year zero to the first day, including after persistence', () => {
+      const restored: Calendar = JSON.parse(JSON.stringify(stripFunctionValuesDeep(calendar)));
+      const epoch = { year: 0, month: 1, day: 1 };
+      expect(restored.gregorianBaseDate).toEqual(epoch);
+      expect(convertGregorianDateToCalendarDate(epoch, restored)).toMatchObject({
+        year: 0,
+        dayOfYear: 1,
+        month: { name: 'January' },
+        dayOfMonth: 1,
+        dayOfWeek: { name: 'Sunday' },
+      });
     });
+
+    it.each(['1970-01-01T00:30:00Z', '1970-01-01T22:00:00Z', '1969-12-31T21:00:00-03:30'])(
+      'uses the UTC day of the instant %s',
+      (instant) => {
+        // 719,528 Gregorian days since the anchor, mapped into fixed 365-day years.
+        expect(convertGregorianDateToCalendarDate(new Date(instant), calendar)).toMatchObject({
+          year: 1971,
+          dayOfYear: 114,
+          month: { name: 'April' },
+          dayOfMonth: 24,
+        });
+      },
+    );
+
+    it.each([
+      [0, 3],
+      [99, 2],
+      [1900, 2],
+      [2000, 3],
+    ])('counts the days from February 28 to March 1 in year %i', (year, expectedDay) => {
+      calendar.gregorianBaseDate = { year, month: 2, day: 28 };
+      expect(
+        convertGregorianDateToCalendarDate({ year, month: 3, day: 1 }, calendar).dayOfYear,
+      ).toBe(expectedDay);
+    });
+
+    it('maps the day before the anchor to the end of the preceding calendar year', () => {
+      expect(
+        convertGregorianDateToCalendarDate({ year: -1, month: 12, day: 31 }, calendar),
+      ).toMatchObject({ year: -1, dayOfYear: 365, dayOfMonth: 31 });
+    });
+
+    it('rejects an invalid input date', () => {
+      expect(() =>
+        convertGregorianDateToCalendarDate({ year: 2000, month: 13, day: 1 }, calendar),
+      ).toThrow('valid Gregorian date');
+    });
+
     it('throws if calendar has no base date', () => {
       calendar.gregorianBaseDate = null;
       expect(() => convertGregorianDateToCalendarDate(new Date(), calendar)).toThrow();

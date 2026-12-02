@@ -11,7 +11,7 @@ export type BuildCalendarFromMonthLengthsConfig = {
   monthLengths: number[];
   /** Names in week order (one full cycle). */
   weekdayNames: string[];
-  gregorianBaseDate: Date | null;
+  gregorianBaseDate: Calendar['gregorianBaseDate'];
   events?: CalendarEvent[];
 };
 

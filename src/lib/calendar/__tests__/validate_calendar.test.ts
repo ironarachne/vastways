@@ -238,7 +238,7 @@ describe('buildCalendarFromMonthLengths', () => {
   });
 
   it('keeps a Gregorian anchor when given one', () => {
-    const base = new Date('2020-01-01T00:00:00Z');
+    const base = { year: 2020, month: 1, day: 1 };
     const cal = buildCalendarFromMonthLengths({
       dayLengthInHours: 24,
       daysInWeek: 1,
@@ -249,6 +249,12 @@ describe('buildCalendarFromMonthLengths', () => {
     });
 
     expect(cal.gregorianBaseDate).toBe(base);
+  });
+
+  it('rejects an invalid Gregorian anchor', () => {
+    const calendar = getGregorianCalendar();
+    calendar.gregorianBaseDate = { year: 1900, month: 2, day: 29 };
+    expect(validateCalendar(calendar).map((issue) => issue.path)).toEqual(['gregorianBaseDate']);
   });
 
   const valid = {

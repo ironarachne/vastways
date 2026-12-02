@@ -1,3 +1,4 @@
+import { gregorianDayNumber } from './gregorian_date';
 import type { Calendar, CalendarEvent, CalendarMonth } from './index';
 
 export type CalendarValidationIssue = {
@@ -8,6 +9,12 @@ export type CalendarValidationIssue = {
 export function validateCalendar(calendar: Calendar): CalendarValidationIssue[] {
   const issues: CalendarValidationIssue[] = [];
 
+  if (
+    calendar.gregorianBaseDate !== null &&
+    gregorianDayNumber(calendar.gregorianBaseDate) === null
+  ) {
+    issues.push({ path: 'gregorianBaseDate', message: 'Must be a valid Gregorian date.' });
+  }
   if (!Number.isInteger(calendar.yearLengthInDays) || calendar.yearLengthInDays < 1) {
     issues.push({ path: 'yearLengthInDays', message: 'Must be a positive integer.' });
   }

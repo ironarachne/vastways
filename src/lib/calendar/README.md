@@ -12,7 +12,7 @@ calendar need not have equal months, twelve months, or seven-day weeks.
 
 - **Types** — `Calendar`, `CalendarMonth`, `CalendarDay`, `CalendarDate`, and `CalendarEvent`.
 - **Queries** — `getMonthForDay`, `getDayOfWeek`, and `getEventsForDay`.
-- **Gregorian bridge** — `getGregorianCalendar` for the real calendar, and
+- **Gregorian bridge** — `getGregorianCalendar` provides a fixed 365-day calendar, and
   `convertGregorianDateToCalendarDate` to map a real date into a fictional one via the calendar's
   `gregorianBaseDate`.
 - **Construction** — `buildCalendarFromMonthLengths` and `buildFictionalCalendarFromMonthLengths`
@@ -21,6 +21,17 @@ calendar need not have equal months, twelve months, or seven-day weeks.
   variant simply passes a `null` `gregorianBaseDate`.
 - **Validation** — `validateCalendar` returns a list of `CalendarValidationIssue`s;
   `assertValidCalendar` throws on the first problem.
+
+## Gregorian dates
+
+`gregorianBaseDate` stores the Gregorian date corresponding to year 0, day 1 of the target
+calendar. The default anchor is `{ year: 0, month: 1, day: 1 }`. Months and days start at 1,
+and year 0 is the year before 1 CE. The plain fields survive both save sanitization and JSON.
+
+Pass the same date shape to `convertGregorianDateToCalendarDate` for a civil date. Callers with
+a JavaScript `Date` can pass it directly to use its UTC year, month, and day. Conversion counts
+elapsed Gregorian days, including leap days, and maps them into the target calendar's fixed-length
+years. A date before the anchor falls in a negative target year.
 
 ## Usage
 
