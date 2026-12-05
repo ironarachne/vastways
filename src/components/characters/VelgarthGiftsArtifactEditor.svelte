@@ -116,8 +116,7 @@
             oninput={(event) =>
               edit((current) =>
                 setVelgarthGiftText(current, index, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         <BaseButton

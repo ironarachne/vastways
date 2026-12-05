@@ -25,7 +25,14 @@ try {
   if (existingPaths.length > 0) {
     spawnSync(
       'npx',
-      ['--no-install', 'prettier', '--write', '--ignore-unknown', '--', ...existingPaths],
+      [
+        '--no-install',
+        'oxfmt',
+        '--write',
+        '--no-error-on-unmatched-pattern',
+        '--',
+        ...existingPaths,
+      ],
       {
         stdio: 'ignore',
       },

@@ -125,7 +125,7 @@ A well-factored library already: catalog, descriptor, naming, sensory detail, va
 config, each with tests.
 
 - **Kind `potion`**, not folded into `item`. A `Potion` is `{ container, liquid, displayName,
-canonicalName?, sensory, effect, modifications }` — a richer shape with its own catalog identity,
+  canonicalName?, sensory, effect, modifications }` — a richer shape with its own catalog identity,
   and an editor for it reaches effects and sensory detail that an item editor has no field for.
   Sharing `item`'s kind would mean one editor that is wrong for half its payloads.
 - **The editor is a `SnapshotFieldEditor` case** with a list control for modifications.
@@ -208,7 +208,7 @@ seed must be the same value, and the snapshot keeps the field rather than growin
   asks for, already done.
 - **Stock is stored as items, not regenerated.** #67 worries about duplicated item records making a
   merchant the largest object in the vault. `MerchantStockItem` is `{ name, baseCost, price,
-quantity, note? }` — five fields, not a full `Item` — so a fifty-line inventory is a few
+  quantity, note? }` — five fields, not a full `Item` — so a fifty-line inventory is a few
   kilobytes. Storing it is right: a GM who crosses two items off the list has edited the shop.
 - **Composition:** a `culture` reference for naming (the config already carries a
   `CharacterNameSource`), and a `settlement` reference for where the shop stands.

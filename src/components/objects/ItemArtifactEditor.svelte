@@ -216,8 +216,7 @@
                 oninput={(event) =>
                   edit((current) =>
                     setItemPartField(current, part, 'description', event.currentTarget.value),
-                  )}
-              ></textarea>
+                  )}></textarea>
             </div>
           {/if}
           <BaseButton onclick={() => edit((current) => removeItemPart(current, part))}>

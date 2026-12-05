@@ -38,8 +38,7 @@
       id="{uid}-text"
       rows="10"
       value={ship.text}
-      oninput={(event) => onChange(setSpookyShipText(ship, event.currentTarget.value))}
-    ></textarea>
+      oninput={(event) => onChange(setSpookyShipText(ship, event.currentTarget.value))}></textarea>
   </div>
 {/if}
 

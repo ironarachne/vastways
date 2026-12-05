@@ -309,8 +309,7 @@
             oninput={(event) =>
               edit((current) =>
                 setSwnCharacterAbilityDescription(current, index, event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
           <BaseButton
             aria-label="Remove ability {index + 1}"
             onclick={() => edit((current) => removeSwnCharacterAbility(current, index))}

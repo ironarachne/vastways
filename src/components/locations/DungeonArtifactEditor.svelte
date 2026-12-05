@@ -189,8 +189,7 @@
               oninput={(event) =>
                 edit((current) =>
                   setRoomEncounterDescription(current, roomIndex, event.currentTarget.value),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
 
           {#each room.encounter.groups as group, groupIndex (groupIndex)}

@@ -35,7 +35,7 @@
 <!-- Vendored icon markup from `src/lib/assets/icons`, never user input.
 
      A block directive rather than `eslint-disable-next-line`: this element carries enough
-     attributes that Prettier wraps them, which moves the `{@html}` off the line after the comment
+     attributes that the formatter wraps them, which moves the `{@html}` off the line after the comment
      and leaves the rule firing again. -->
 <!-- eslint-disable svelte/no-at-html-tags -->
 <span

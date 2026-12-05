@@ -93,8 +93,7 @@
           oninput={(event) =>
             edit((current) =>
               setArmsManufacturerText(current, 'description', event.currentTarget.value),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
     </fieldset>
 
@@ -152,8 +151,7 @@
                   'description',
                   event.currentTarget.value,
                 ),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         <BaseButton

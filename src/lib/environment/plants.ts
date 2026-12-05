@@ -48,16 +48,14 @@ const aliases: Record<string, string[]> = {
 /** Crop forms and species-specific identities never resolve from ambiguous generic flora prose. */
 export function getPlantDefinitions(): PlantDefinition[] {
   return entries
-    .map(
-      ([id, label, profiles]): PlantDefinition => ({
-        id,
-        label,
-        aliases: [...(aliases[id] ?? [])],
-        habitats: profiles.flatMap(getBiologicalHabitatRules),
-        forage:
-          id === 'perennial-ryegrass' ? ['grazing'] : id === 'white-clover' ? ['flowering'] : [],
-      }),
-    )
+    .map(([id, label, profiles]): PlantDefinition => ({
+      id,
+      label,
+      aliases: [...(aliases[id] ?? [])],
+      habitats: profiles.flatMap(getBiologicalHabitatRules),
+      forage:
+        id === 'perennial-ryegrass' ? ['grazing'] : id === 'white-clover' ? ['flowering'] : [],
+    }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 

@@ -152,14 +152,12 @@ export function roadReadingCandidates(snapshot: RegionSnapshot): RegionEditorial
         meaning.key,
         meaning.text,
         meaning.ids.flatMap((nodeId) =>
-          meaning.properties.map(
-            (property): FactSource => ({
-              kind: 'map-node',
-              nodeId,
-              property,
-              observedValue: String(nodes.find((node) => node.id === nodeId)![property]),
-            }),
-          ),
+          meaning.properties.map((property): FactSource => ({
+            kind: 'map-node',
+            nodeId,
+            property,
+            observedValue: String(nodes.find((node) => node.id === nodeId)![property]),
+          })),
         ),
         [...meaning.ids].sort((a, b) => a - b).map((id) => `road-${meaning.key}:${id}`),
         meaning.consequence,

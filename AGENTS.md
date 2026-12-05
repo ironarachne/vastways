@@ -31,8 +31,8 @@ npm run test:e2e:mobile    # phone-width projects only (320/360/375/390/430px)
 npm run test:e2e:ui        # interactive Playwright UI
 npm run test:e2e:headed    # visible browser
 
-npm run lint                # prettier --check . && eslint .
-npm run format              # prettier --write .
+npm run lint                # oxfmt --check . && eslint .
+npm run format              # oxfmt --write .
 
 npx stryker run -m src/lib/my_dir/my_file.ts   # mutation test one file (see note below)
 ```
@@ -259,7 +259,7 @@ genuinely depend on each other are usually better merged one at a time.
 `.codex/config.toml` is checked in and applies to trusted Codex sessions in this repository. It
 registers three hooks that enforce safety constraints:
 
-- **Format on edit** (`.codex/hooks/format_edited_files.mjs`) runs Prettier on any file written or
+- **Format on edit** (`.codex/hooks/format_edited_files.mjs`) runs Oxfmt on any file written or
   edited by the agent, so formatting never becomes a review comment or a failed `lint` in CI.
 - **Protected-branch guard** (`.codex/hooks/guard_protected_branch.sh`) refuses a commit, merge,
   rebase, cherry-pick, or revert while on `main`/`master`, refuses any force-push, and refuses a

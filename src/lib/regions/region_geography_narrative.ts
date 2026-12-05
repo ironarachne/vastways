@@ -60,14 +60,12 @@ export function overviewLandscape(region: Region, usable: (fact: FactBase) => bo
   const observedNodes = [...first.nodes, ...(second?.nodes ?? [])];
   sources.push(
     ...observedNodes.flatMap((node) =>
-      (['biomeId', 'isWater', 'isOcean'] as const).map(
-        (property): FactSource => ({
-          kind: 'map-node',
-          nodeId: node.id,
-          property,
-          observedValue: String(node[property]),
-        }),
-      ),
+      (['biomeId', 'isWater', 'isOcean'] as const).map((property): FactSource => ({
+        kind: 'map-node',
+        nodeId: node.id,
+        property,
+        observedValue: String(node[property]),
+      })),
     ),
   );
   const firstIds = new Set(first.nodes.map((node) => node.id));
@@ -254,14 +252,12 @@ export function overviewRoad(
   sources.push(
     ...nodes.flatMap((node) =>
       node
-        ? (['isWater', 'isOcean'] as const).map(
-            (property): FactSource => ({
-              kind: 'map-node',
-              nodeId: node.id,
-              property,
-              observedValue: String(node[property]),
-            }),
-          )
+        ? (['isWater', 'isOcean'] as const).map((property): FactSource => ({
+            kind: 'map-node',
+            nodeId: node.id,
+            property,
+            observedValue: String(node[property]),
+          }))
         : [],
     ),
   );

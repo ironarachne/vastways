@@ -145,8 +145,7 @@
         id="{uid}-effectDescription"
         rows="2"
         value={drug.effectDescription}
-        oninput={(event) => set('effectDescription', event.currentTarget.value)}
-      ></textarea>
+        oninput={(event) => set('effectDescription', event.currentTarget.value)}></textarea>
     </div>
 
     <div class="input-group">
@@ -157,8 +156,7 @@
         id="{uid}-description"
         rows="4"
         value={drug.description}
-        oninput={(event) => set('description', event.currentTarget.value)}
-      ></textarea>
+        oninput={(event) => set('description', event.currentTarget.value)}></textarea>
     </div>
 
     <!-- Offered rather than done automatically, for the reason the header gives. -->

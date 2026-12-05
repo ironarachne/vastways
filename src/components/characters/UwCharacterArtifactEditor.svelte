@@ -306,8 +306,7 @@
                     'description',
                     event.currentTarget.value,
                   ),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
 
           {#each asset.upgrades as upgrade, upgradeIndex (upgradeIndex)}

@@ -59,7 +59,12 @@ describe('settlement map references', () => {
   it('uses unchanged site coordinates and reserves keys before names, including edge sites', () => {
     const { map, options } = settlementReferencesFixture();
     const icons = options.settlements!.map((s) =>
-      placeSettlementIcon(map, map.nodes.find((n) => n.id === s.mapNodeId)!, s, 0.3),
+      placeSettlementIcon(
+        map,
+        map.nodes.find((n) => n.id === s.mapNodeId)!,
+        s,
+        0.3,
+      ),
     );
     const references = settlementMapReferences(map, icons);
     const forbidden = icons.map((icon) => icon.bounds);

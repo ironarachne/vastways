@@ -34,8 +34,7 @@
       id="{uid}-text"
       rows="10"
       value={shop.text}
-      oninput={(event) => onChange(setChopShopText(shop, event.currentTarget.value))}
-    ></textarea>
+      oninput={(event) => onChange(setChopShopText(shop, event.currentTarget.value))}></textarea>
   </div>
 {/if}
 
