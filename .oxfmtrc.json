@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "trailingComma": "all",
+  "useTabs": false,
+  "tabWidth": 2,
+  "printWidth": 100,
+  "sortPackageJson": false,
+  "svelte": {},
+  "ignorePatterns": [
+    "public",
+    "node_modules",
+    ".vscode",
+    ".github",
+    "**/*.toml",
+    "static/manifest.json",
+    "src/lib/styles/brand/"
+  ]
+}

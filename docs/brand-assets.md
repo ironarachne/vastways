@@ -44,5 +44,5 @@ The app's `tokens.css` maps the pinned `--vw-*` swatches to roles that component
 `tokens.test.ts` checks that those references resolve and that `tokens.css` does not restate
 colour values. The browser contrast tests check the rendered roles on app surfaces.
 
-Keep parseable vendored files in `.prettierignore`, including the web manifest.
+Keep parseable vendored files in the `ignorePatterns` list in `.oxfmtrc.json`, including the web manifest.
 Formatting would change the pinned bytes.
