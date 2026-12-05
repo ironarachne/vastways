@@ -121,7 +121,7 @@ The payload is a graph, and the graph is the risk the issue names: a family cont
 construction, because two people are each other's siblings and a spouse edge points both ways.
 
 - **Kind `family`.** `Family` is `{ id, name, headId?, members: Character[], memberIds: string[],
-relationships: Relationship[], femaleNameGenerator, maleNameGenerator }`. Two of those fields are
+  relationships: Relationship[], femaleNameGenerator, maleNameGenerator }`. Two of those fields are
   `NameGenerator`s carrying closures, and the members are characters.
 - **The snapshot is `StoredCharacter[]` plus a stored pattern set.** The name generators become a
   `StoredNameGeneratorPatternSet`, exactly as a culture's do, and are rebuilt on read from the RNG

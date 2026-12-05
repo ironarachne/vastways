@@ -219,8 +219,7 @@
           rows="3"
           value={organization.profile.hook}
           oninput={(event) =>
-            edit((current) => setOrganizationHook(current, event.currentTarget.value))}
-        ></textarea>
+            edit((current) => setOrganizationHook(current, event.currentTarget.value))}></textarea>
       </div>
     </fieldset>
 
@@ -233,7 +232,7 @@
       </ol>
     </fieldset>
 
-    {#each [{ person: 'leader' as const, character: organization.leader }, ...organization.notableMembers.map( (character, index) => ({ person: index, character }), )] as entry (entry.person)}
+    {#each [{ person: 'leader' as const, character: organization.leader }, ...organization.notableMembers.map( (character, index) => ({ person: index, character }) )] as entry (entry.person)}
       <fieldset>
         <legend>{personLabel(entry.person)}</legend>
         <p class="organization-editor__note">{organizationPersonHeading(entry.character)}</p>
@@ -295,8 +294,7 @@
                   'description',
                   event.currentTarget.value,
                 ),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         {#if entry.person !== 'leader'}

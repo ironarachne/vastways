@@ -1142,8 +1142,7 @@
               <textarea
                 rows="4"
                 value={previewCharacter.kit.features.join('\n')}
-                onchange={(e) => setKitFeatures(e.currentTarget.value)}
-              ></textarea>
+                onchange={(e) => setKitFeatures(e.currentTarget.value)}></textarea>
             </label>
           {/if}
 
@@ -1153,8 +1152,7 @@
             <textarea
               rows="6"
               value={previewCharacter.abilities.join('\n')}
-              onchange={(e) => setAbilities(e.currentTarget.value)}
-            ></textarea>
+              onchange={(e) => setAbilities(e.currentTarget.value)}></textarea>
           </label>
 
           <h3>Derived stats</h3>

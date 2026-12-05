@@ -32,8 +32,8 @@ describe('region prose grammar', () => {
 
   it('preserves authored hook case and punctuation for landmarks and hazards', () => {
     const saved = rollRegionSnapshot('5wyedz5q272fz');
-    const facts = ['landmark', 'hazard'].map(
-      (kind) => saved.facts.notables.find((fact) => fact.kind === kind)!,
+    const facts = ['landmark', 'hazard'].map((kind) =>
+      saved.facts.notables.find((fact) => fact.kind === kind)!,
     );
     for (const fact of facts) {
       fact.origin = 'authored';

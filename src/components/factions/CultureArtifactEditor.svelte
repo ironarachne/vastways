@@ -117,8 +117,7 @@
           oninput={(event) =>
             edit((current) =>
               setCultureOrganizationField(current, 'description', event.currentTarget.value),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
 
       <!-- Offered rather than done automatically: the description is the user's once they have
@@ -160,8 +159,7 @@
             oninput={(event) =>
               edit((current) =>
                 setCultureReligionField(current, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
       {/if}
     </fieldset>

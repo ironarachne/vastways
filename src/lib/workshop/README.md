@@ -245,9 +245,7 @@ export const ARTIFACT_EDITORS: ArtifactEditorRegistry = {
         rollCultureSnapshot(provenance.seed, readCultureGeneratorConfig(provenance.config));
     },
   },
-  religion: {
-    /* … the same two lines again, and nothing else. */
-  },
+  religion: {/* … the same two lines again, and nothing else. */},
 };
 ```
 

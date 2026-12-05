@@ -402,7 +402,7 @@ Sequence:
 5. **Verify** both hostnames over HTTPS — and **follow the apex redirect to its final status code, not
    just to its `Location` header.** This is the step that caught the doubled slash, and only because
    the redirect was followed; the 301 itself looks entirely healthy. `curl -sSL -o /dev/null -w
-'%{url_effective} %{http_code}\n' https://ironarachne.com/` is the whole check, and it must end at
+   '%{url_effective} %{http_code}\n' https://ironarachne.com/` is the whole check, and it must end at
    `https://www.ironarachne.com/` with a `200`. Check the call-to-action reaches the app.
 6. **Decommission Fly** after about a day — delete the app, remove `fly.toml` and `Dockerfile`.
 

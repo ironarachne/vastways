@@ -113,8 +113,7 @@
         rows="4"
         value={religion.religion.description}
         oninput={(event) =>
-          edit((current) => setReligionDescription(current, event.currentTarget.value))}
-      ></textarea>
+          edit((current) => setReligionDescription(current, event.currentTarget.value))}></textarea>
     </div>
 
     {#if religion.religion.nonTheisticDetail}
@@ -131,8 +130,7 @@
               oninput={(event) =>
                 edit((current) =>
                   setNonTheisticField(current, entry.field, event.currentTarget.value),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
         {/each}
       </fieldset>
@@ -152,8 +150,7 @@
               oninput={(event) =>
                 edit((current) =>
                   setReligionDimensionSummary(current, id, event.currentTarget.value),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
         {/each}
       </fieldset>
@@ -214,8 +211,7 @@
               oninput={(event) =>
                 edit((current) =>
                   setSpiritEchelonField(current, index, 'summary', event.currentTarget.value),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
         {/each}
       </fieldset>
@@ -247,8 +243,7 @@
             oninput={(event) =>
               edit((current) =>
                 setDivineRealmField(current, index, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
       {/each}
     </fieldset>
@@ -337,8 +332,7 @@
                 oninput={(event) =>
                   edit((current) =>
                     setDeityField(current, index, 'description', event.currentTarget.value),
-                  )}
-              ></textarea>
+                  )}></textarea>
             </div>
 
             {#each deity.relationships as relationship, position (relationship.id)}
@@ -358,8 +352,7 @@
                         position,
                         event.currentTarget.value,
                       ),
-                    )}
-                ></textarea>
+                    )}></textarea>
               </div>
             {/each}
           </div>

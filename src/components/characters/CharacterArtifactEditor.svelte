@@ -266,8 +266,7 @@
           oninput={(event) =>
             edit((current) =>
               setCharacterText(current, 'shortDescription', event.currentTarget.value),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
     </fieldset>
 
@@ -352,8 +351,7 @@
                     'description',
                     event.currentTarget.value,
                   ),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
         {/each}
 

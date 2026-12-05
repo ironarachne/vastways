@@ -190,8 +190,7 @@
                     'description',
                     event.currentTarget.value,
                   ),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
 
           {#each group.measurements as measurement (measurement.field)}

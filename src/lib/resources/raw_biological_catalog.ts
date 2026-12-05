@@ -108,23 +108,21 @@ function acquisitionRequirements(
 export function getManagedProductionRules(): ManagedProductionRule[] {
   const rules = getBiologicalSourceDefinitions()
     .filter((entry) => entry.mode !== 'wild')
-    .map(
-      (entry): ManagedProductionRule => ({
-        id: `fantasy:production:${entry.producer.kind === 'plant' ? entry.producer.plantId : entry.producer.speciesName}:${entry.mode}:v1`,
-        producer: structuredClone(entry.producer),
-        mode: entry.mode as ManagedProductionRule['mode'],
-        habitats: structuredClone(entry.habitats),
-        soilTypes: entry.mode === 'cultivation' ? ['loam', 'silt'] : [],
-        supportRequirements:
-          entry.mode === 'cultivation'
-            ? ['cultivable-ground', 'freshwater']
-            : entry.mode === 'apiary'
-              ? ['freshwater', 'flowering-forage']
-              : ['freshwater', 'grazing'],
-        reviewRefs: [...entry.reviewRefs],
-        reviewNote: entry.reviewNote,
-      }),
-    );
+    .map((entry): ManagedProductionRule => ({
+      id: `fantasy:production:${entry.producer.kind === 'plant' ? entry.producer.plantId : entry.producer.speciesName}:${entry.mode}:v1`,
+      producer: structuredClone(entry.producer),
+      mode: entry.mode as ManagedProductionRule['mode'],
+      habitats: structuredClone(entry.habitats),
+      soilTypes: entry.mode === 'cultivation' ? ['loam', 'silt'] : [],
+      supportRequirements:
+        entry.mode === 'cultivation'
+          ? ['cultivable-ground', 'freshwater']
+          : entry.mode === 'apiary'
+            ? ['freshwater', 'flowering-forage']
+            : ['freshwater', 'grazing'],
+      reviewRefs: [...entry.reviewRefs],
+      reviewNote: entry.reviewNote,
+    }));
   return [...new Map(rules.map((rule) => [rule.id, rule])).values()].sort(lexical);
 }
 

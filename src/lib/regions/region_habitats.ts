@@ -21,14 +21,12 @@ function observations(nodes: MapNode[]): FactSource[] {
     'isCoast',
   ];
   return nodes.flatMap((node) =>
-    properties.map(
-      (property): FactSource => ({
-        kind: 'map-node',
-        nodeId: node.id,
-        property,
-        observedValue: String(node[property]),
-      }),
-    ),
+    properties.map((property): FactSource => ({
+      kind: 'map-node',
+      nodeId: node.id,
+      property,
+      observedValue: String(node[property]),
+    })),
   );
 }
 
@@ -120,14 +118,12 @@ export function generateHabitatFacts(region: Pick<Region, 'map' | 'facts'>, rng:
       reason: reason('habitat-zone', [
         { kind: 'fact', factId: land.id },
         ...observations(nodes),
-        ...rivers.map(
-          (edge): FactSource => ({
-            kind: 'map-edge',
-            edgeId: edge.id,
-            property: 'river',
-            observedValue: String(edge.river),
-          }),
-        ),
+        ...rivers.map((edge): FactSource => ({
+          kind: 'map-edge',
+          edgeId: edge.id,
+          property: 'river',
+          observedValue: String(edge.river),
+        })),
       ]),
     });
   }
@@ -152,14 +148,12 @@ export function generateHabitatFacts(region: Pick<Region, 'map' | 'facts'>, rng:
       reason: reason('spatial-biome-habitat', [
         ...areas.map((area): FactSource => ({ kind: 'fact', factId: area.id })),
         ...observations(nodes),
-        ...riverEdges(group.nodes, region.map).map(
-          (edge): FactSource => ({
-            kind: 'map-edge',
-            edgeId: edge.id,
-            property: 'river',
-            observedValue: String(edge.river),
-          }),
-        ),
+        ...riverEdges(group.nodes, region.map).map((edge): FactSource => ({
+          kind: 'map-edge',
+          edgeId: edge.id,
+          property: 'river',
+          observedValue: String(edge.river),
+        })),
       ]),
     });
   }

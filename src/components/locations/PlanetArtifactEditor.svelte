@@ -188,8 +188,7 @@
             oninput={(event) =>
               edit((current) =>
                 setCivilizationText(current, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         {@render numberRow(
@@ -252,8 +251,7 @@
             oninput={(event) =>
               edit((current) =>
                 setMoonText(current, index, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         {#each MEASUREMENTS as measurement (measurement.field)}

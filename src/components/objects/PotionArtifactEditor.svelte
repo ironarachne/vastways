@@ -200,8 +200,7 @@
         oninput={(event) =>
           edit((current) =>
             setPotionContainerText(current, 'description', event.currentTarget.value),
-          )}
-      ></textarea>
+          )}></textarea>
     </div>
 
     <!-- 6.4 in the editor as well as the exports: a potion with nothing done to the base formula
@@ -233,8 +232,7 @@
         rows="4"
         value={potion.liquid.description}
         oninput={(event) =>
-          edit((current) => setPotionDescription(current, event.currentTarget.value))}
-      ></textarea>
+          edit((current) => setPotionDescription(current, event.currentTarget.value))}></textarea>
     </div>
 
     <!-- Offered rather than done automatically, for the reason the header gives. -->

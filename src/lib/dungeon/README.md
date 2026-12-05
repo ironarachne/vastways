@@ -94,9 +94,7 @@ page shows the figure beside the save control.
 import { generateDungeon } from '$lib/dungeon';
 import type { Environment } from '$lib/environment';
 
-const environment: Environment = {
-  /* ... pulled from $lib/environment/environments ... */
-};
+const environment: Environment = {/* ... pulled from $lib/environment/environments ... */};
 
 const dungeon = generateDungeon({
   seed: 'seed-xyz',

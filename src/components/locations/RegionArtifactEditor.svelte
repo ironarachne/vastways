@@ -204,8 +204,7 @@
                 'description',
                 event.currentTarget.value,
               ),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
     {/if}
 
@@ -254,8 +253,7 @@
                   'description',
                   event.currentTarget.value,
                 ),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
         <BaseButton
           aria-label="Remove mountain range {index + 1} from this region"
@@ -299,8 +297,7 @@
                   'description',
                   event.currentTarget.value,
                 ),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
         <BaseButton
           aria-label="Remove dense forest {index + 1} from this region"
@@ -345,8 +342,7 @@
                   'description',
                   event.currentTarget.value,
                 ),
-              )}
-          ></textarea>
+              )}></textarea>
           <p class="region-editor__note">
             To include your own adventure suggestion, add “ Hook:” before its text.
           </p>
@@ -400,8 +396,7 @@
                     'description',
                     event.currentTarget.value,
                   ),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
           <BaseButton
             disabled={!canRemoveRegionResourceFact(
@@ -462,8 +457,7 @@
             oninput={(event) =>
               edit((current) =>
                 setRealmText(current, index, 'description', event.currentTarget.value),
-              )}
-          ></textarea>
+              )}></textarea>
         </div>
 
         <p class="region-editor__note">
@@ -511,8 +505,7 @@
                     'description',
                     event.currentTarget.value,
                   ),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
 
           <BaseButton

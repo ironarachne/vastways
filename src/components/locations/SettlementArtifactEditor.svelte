@@ -246,8 +246,7 @@
           oninput={(event) =>
             edit((current) =>
               setSettlementEnvironmentDescription(current, event.currentTarget.value),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
 
       <div class="input-group settlement-editor__stacked">
@@ -297,8 +296,7 @@
               oninput={(event) =>
                 edit((current) =>
                   setSettlementText(current, 'tradeBlurb', event.currentTarget.value),
-                )}
-            ></textarea>
+                )}></textarea>
           </div>
         {/if}
       </fieldset>
@@ -349,8 +347,7 @@
                       'detail',
                       event.currentTarget.value,
                     ),
-                  )}
-              ></textarea>
+                  )}></textarea>
             </div>
             <BaseButton
               aria-label="Remove {list.singular.toLowerCase()} {index + 1}"
@@ -405,8 +402,7 @@
                       'hook',
                       event.currentTarget.value,
                     ),
-                  )}
-              ></textarea>
+                  )}></textarea>
             </div>
           </div>
         {/each}
@@ -484,8 +480,7 @@
                       'importance',
                       event.currentTarget.value,
                     ),
-                  )}
-              ></textarea>
+                  )}></textarea>
             </div>
             <!-- No way to add one, deliberately: a notable is a generated character with a
                  species, an age, and an archetype, so an empty one would be a broken record

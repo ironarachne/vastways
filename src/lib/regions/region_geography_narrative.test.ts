@@ -83,14 +83,12 @@ function fixture() {
         reason: {
           ruleId: 'habitat:v1',
           status: 'current',
-          sources: footprint.map(
-            (node): FactSource => ({
-              kind: 'map-node',
-              nodeId: node.id,
-              property: 'biomeId',
-              observedValue: node.biomeId!,
-            }),
-          ),
+          sources: footprint.map((node): FactSource => ({
+            kind: 'map-node',
+            nodeId: node.id,
+            property: 'biomeId',
+            observedValue: node.biomeId!,
+          })),
         },
       };
     },
@@ -138,14 +136,12 @@ function fixture() {
       reason: {
         ruleId: 'road:v1',
         status: 'current',
-        sources: [10, 20].map(
-          (edgeId): FactSource => ({
-            kind: 'map-edge',
-            edgeId,
-            property: 'road',
-            observedValue: '1',
-          }),
-        ),
+        sources: [10, 20].map((edgeId): FactSource => ({
+          kind: 'map-edge',
+          edgeId,
+          property: 'road',
+          observedValue: '1',
+        })),
       },
     },
   ];

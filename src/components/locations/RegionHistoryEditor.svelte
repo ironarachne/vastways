@@ -108,8 +108,7 @@
                 'description',
                 change.currentTarget.value,
               ),
-            )}
-        ></textarea>
+            )}></textarea>
       </div>
       <div class="input-group">
         <label for={`${uid}-${index}-date`}>History event {ordinal} years before present</label>
