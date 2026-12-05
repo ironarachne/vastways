@@ -146,7 +146,7 @@ export function generateRandomDCCCharacter(
   character.languages.push('Common');
 
   // `apply` is a domain method on DCCOccupation, not Function.prototype.apply.
-  // eslint-disable-next-line prefer-spread
+  // oxlint-disable-next-line prefer-spread
   character = character.occupation.apply(character, rng);
   character = character.luckyRoll.apply(character);
 

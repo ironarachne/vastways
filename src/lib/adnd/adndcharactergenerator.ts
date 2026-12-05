@@ -52,7 +52,7 @@ function attemptCharacterUpToClass(config: ADNDCharacterGeneratorConfig): ADNDCh
   }
   character.race = config.rng.item(raceOptions);
   // `apply` is a domain method on ADNDRace, not Function.prototype.apply.
-  // eslint-disable-next-line prefer-spread
+  // oxlint-disable-next-line prefer-spread
   character = character.race.apply(character, config.rng);
 
   const classOptions = getClassOptionsForRace(character, character.race, config.allowedClasses);
@@ -75,7 +75,7 @@ export function generateCharacter(config: ADNDCharacterGeneratorConfig): ADNDCha
   }
 
   // `apply` is a domain method on ADNDClass, not Function.prototype.apply.
-  // eslint-disable-next-line prefer-spread
+  // oxlint-disable-next-line prefer-spread
   character = character.class.apply(character, config.rng);
 
   assignExceptionalStrength(character, character.class, config.rng);
