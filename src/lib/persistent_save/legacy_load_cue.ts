@@ -28,7 +28,7 @@ export function clearLoadParamFromUrl(paramName: string): void {
   const nextUrl = new URL(page.url);
   nextUrl.searchParams.delete(paramName);
   // `nextUrl` is derived from the current `page.url`, so it already carries any base path.
-  // eslint-disable-next-line svelte/no-navigation-without-resolve
+  // oxlint-disable-next-line svelte/no-navigation-without-resolve
   replaceState(nextUrl, page.state);
 }
 

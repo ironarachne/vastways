@@ -51,7 +51,7 @@ else has stacked on. See the [Git workflow](AGENTS.md#git-workflow).
 ## Testing
 
 Run `npm run verify` before opening a PR, including for docs-only changes. It runs Svelte and
-TypeScript checks, Oxfmt and ESLint, unit tests, and the per-library coverage gate. For changes
+TypeScript checks, Oxfmt, Oxlint and ESLint, unit tests, and the per-library coverage gate. For changes
 touching routes, components, or rendering, run `npm run verify:all` before merging and include the
 result with your review evidence. The required [CI workflow](.github/workflows/ci.yaml) runs
 `verify` on PRs and pushes to `main`. Run the Playwright suite locally.

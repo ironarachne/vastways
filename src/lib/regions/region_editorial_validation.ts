@@ -201,12 +201,10 @@ export function regionGazetteerError(value: unknown, snapshot: RegionSnapshot): 
       if (error) return error;
       if (
         destination.routeId !== undefined &&
-        (!(
-          sentence.reason &&
-          (asRecord(sentence.reason)?.sources as { kind: string; factId?: string }[]).some(
+        (!Array.isArray(reason?.sources) ||
+          !reason.sources.some(
             (source) => source.kind === 'fact' && source.factId === destination.routeId,
-          )
-        ) ||
+          ) ||
           !sentence.observations.some((raw) => {
             const observation = asRecord(raw);
             return observation?.kind === 'road-path' && observation.routeId === destination.routeId;

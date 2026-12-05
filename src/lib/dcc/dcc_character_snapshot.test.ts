@@ -113,7 +113,7 @@ describe('the DCC character snapshot', () => {
     expect(isUnknownDccOccupationName('lamplighter-royal')).toBe(true);
     expect(isUnknownDccLuckyRollName('Struck by a passing comet')).toBe(true);
     // `apply` is a domain method on the row, not `Function.prototype.apply`.
-    // eslint-disable-next-line prefer-spread
+    // oxlint-disable-next-line prefer-spread
     expect(restored.occupation.apply(restored, undefined as never)).toBe(restored);
     expect(restored.luckyRoll.apply(restored)).toBe(restored);
   });

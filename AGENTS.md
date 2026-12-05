@@ -31,7 +31,7 @@ npm run test:e2e:mobile    # phone-width projects only (320/360/375/390/430px)
 npm run test:e2e:ui        # interactive Playwright UI
 npm run test:e2e:headed    # visible browser
 
-npm run lint                # oxfmt --check . && eslint .
+npm run lint                # Oxfmt, Oxlint, and Svelte-aware ESLint
 npm run format              # oxfmt --write .
 
 npx stryker run -m src/lib/my_dir/my_file.ts   # mutation test one file (see note below)
