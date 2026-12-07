@@ -108,7 +108,8 @@ the terminal component. A stable root anchors each member of a family.
 Optional pictographic ancestors identify concepts and add shared iconic subgraphs.
 Successive generations inherit component identifiers and grapheme identities. Medium
 and speed influence how much detail is lost and how the inherited strokes are drawn.
-Retain each stage so a reader can trace a selected sign. One seeded stream supplies
+When abbreviation brings two readings too close, try retaining detail and then a short terminal
+mark on an unused anchor. Retain each stage so a reader can trace a selected sign. One seeded stream supplies
 generation choices. Drawing, measurement and export consume the resulting plain data.
 
 ## Showcase and verification

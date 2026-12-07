@@ -5,7 +5,7 @@ import { glyphDistance, measureGlyph } from './glyph_scoring';
 import type { Point } from './glyph_types';
 import type { GlyphFeatures } from './script_types';
 import { MEDIUM_PRESSURES } from './script_style';
-import { connect, FRAME_ANCHORS, removeEdge, validTopology } from './topology';
+import { anchorIndex, connect, FRAME_ANCHORS, removeEdge, validTopology } from './topology';
 import type {
   GlyphComponent,
   GlyphGeneration,
@@ -133,6 +133,24 @@ function fuseJoint(graph: GlyphTopology, components: GlyphComponent[]): GlyphTop
   return graph;
 }
 
+// A short distinguishing mark can survive when abbreviation makes two readings collide.
+// Try the closest unused anchors first. The frame bounds the search to twelve sites.
+function* distinguishingMarks(graph: GlyphTopology, anchors: Point[]) {
+  const terminal = graph.nodes[graph.edges[graph.edges.length - 1].to];
+  const start = anchors[anchorIndex(terminal)];
+  const occupied = new Set(graph.nodes.map(anchorIndex));
+  const sites = FRAME_ANCHORS.filter((a) => !occupied.has(anchorIndex(a)));
+  const distance = (a: typeof terminal) => {
+    const end = anchors[anchorIndex(a)];
+    return Math.hypot(end.x - start.x, end.y - start.y);
+  };
+  for (const site of sites.sort((a, b) => distance(a) - distance(b))) {
+    const marked = { nodes: [...graph.nodes], edges: [...graph.edges] };
+    connect(marked, terminal, site, 'accent');
+    yield { graph: marked, change: 'Added a distinguishing terminal mark' };
+  }
+}
+
 export function evolveGeneration(
   rng: RNG,
   parent: GlyphGeneration,
@@ -179,7 +197,11 @@ export function evolveGeneration(
     let bestDistance = -1;
     let selected = candidates[0],
       feature: GlyphFeatures;
-    for (const candidate of candidates) {
+    function* alternatives() {
+      yield* candidates;
+      yield* distinguishingMarks(fused, anchors);
+    }
+    for (const candidate of alternatives()) {
       const drawing = realizeTopology(candidate.graph, components, vocabulary, anchors);
       const measured = measureGlyph(candidate.graph, drawing, components);
       const distance = Math.min(1, ...accepted.map((old) => glyphDistance(old, measured)));

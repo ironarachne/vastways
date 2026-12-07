@@ -259,6 +259,24 @@ describe('graphemes, composition and history', () => {
     expect(generateWritingSystem('sky').motifs).toEqual([]);
   });
 
+  it('preserves distinct readings when abbreviation would collapse their outlines', () => {
+    const system = generateWritingSystem('basalt', {
+      type: 'abugida',
+      medium: 'stone',
+      pictographs: true,
+      generations: 2,
+    });
+    expect(
+      system.history.some((era) => era.changes.includes('Added a distinguishing terminal mark')),
+    ).toBe(true);
+    expect(inventoryScores(features(system)).distinctiveness).toBeGreaterThanOrEqual(
+      system.thresholds.distinctiveness,
+    );
+    expect(
+      new Set(Array.from({ length: 90 }, (_, i) => glyphPath(drawTextSign(system, i)))).size,
+    ).toBe(90);
+  });
+
   it('escapes seed text in stand-alone SVG and validates configuration bounds', () => {
     expect(specimenSvg(generateWritingSystem('<script>&"'))).toContain('&lt;script&gt;&amp;&quot;');
     for (const options of [
