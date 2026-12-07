@@ -21,3 +21,21 @@ edges and closely spaced guides. The same frame, seed and jitter resolve each
 anchor identically across skeletons.
 
 See the [construction frame and specimen](../../../docs/glyph-construction-frame.md).
+
+## Writing systems
+
+`generateWritingSystem(seed, options)` returns serializable grapheme identities, four
+families of anchor graphs, a six-component stroke vocabulary, history and sample words.
+The default alphabet has twenty signs. Choose `type` for other inventories, `medium`
+for the writing tool, and `generations`, `speed` and `pictographs` for historical forms.
+Optional `grammar` overrides use values from zero to one. Selection reports record
+the closest distance and style agreement during family construction. Set `thresholds`
+and `attempts` to tune selection or inspect its best fallback.
+
+`drawGrapheme(system, index, stage?)` returns normalized strokes, including historical
+forms or independent vowel marks. `drawTextSign(system, index)` resolves the signs in
+sample words. For an abugida its index is the consonant index times the number of vowels,
+plus the vowel index. `sampleSvg` and `specimenSvg` export self-contained SVGs.
+
+Generate a specimen with
+`npx vite-node scripts/render_writing_system.ts --seed estuary --type abugida --medium brush --generations 2 --pictographs --out /tmp/estuary.svg`.

@@ -32,7 +32,7 @@ function axisMetrics(frame: GlyphFrame, names: readonly (keyof GlyphFrame)[], ma
 export function resolveGlyphSkeleton(
   frame: GlyphFrame,
   paths: readonly Path[],
-  seed: string,
+  seed: string | RNG,
   maxJitter = 0,
 ): Point[][] {
   if (!Number.isFinite(maxJitter) || maxJitter < 0) {
@@ -40,7 +40,7 @@ export function resolveGlyphSkeleton(
   }
   const columns = axisMetrics(frame, GLYPH_COLUMNS, maxJitter);
   const rows = axisMetrics(frame, GLYPH_ROWS, maxJitter);
-  const rng = new RNG(seed);
+  const rng = typeof seed === 'string' ? new RNG(seed) : seed;
   const points = rows.map((row) =>
     columns.map((column) => ({
       x: column.position + rng.float(-column.radius, column.radius),

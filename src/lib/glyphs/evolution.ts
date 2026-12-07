@@ -1,0 +1,200 @@
+import type { RNG } from '@ironarachne/rng';
+import { MOTIF_CONCEPTS } from './graphemes';
+import { realizeTopology } from './realization';
+import { glyphDistance, measureGlyph } from './glyph_scoring';
+import type { Point } from './glyph_types';
+import type { GlyphFeatures } from './script_types';
+import { MEDIUM_PRESSURES } from './script_style';
+import { connect, FRAME_ANCHORS, removeEdge, validTopology } from './topology';
+import type {
+  GlyphComponent,
+  GlyphGeneration,
+  GlyphTopology,
+  Grapheme,
+  StrokeVocabulary,
+  WritingMedium,
+} from './script_types';
+
+const MOTIFS = {
+  tree: [
+    [1, 4],
+    [4, 7],
+    [0, 4],
+    [2, 4],
+    [7, 9],
+    [7, 11],
+  ],
+  sun: [
+    [1, 5],
+    [5, 7],
+    [7, 3],
+    [3, 1],
+    [0, 3],
+    [2, 5],
+  ],
+  water: [
+    [0, 4],
+    [4, 2],
+    [3, 7],
+    [7, 5],
+    [0, 3],
+    [5, 8],
+  ],
+  bird: [
+    [3, 1],
+    [1, 4],
+    [4, 2],
+    [2, 5],
+    [4, 7],
+    [7, 6],
+  ],
+  mountain: [
+    [6, 0],
+    [0, 4],
+    [4, 2],
+    [2, 8],
+    [8, 6],
+  ],
+};
+type Motif = keyof typeof MOTIFS;
+
+export function addPictograph(rng: RNG, source: GlyphTopology, sign: Grapheme) {
+  const names = Object.keys(MOTIFS) as Motif[];
+  const motif =
+    names.find((name) => MOTIF_CONCEPTS[name].includes(sign.reading)) ?? rng.item(names);
+  const graph: GlyphTopology = { nodes: [], edges: [] };
+  const join = (a: number, b: number) => {
+    const first = FRAME_ANCHORS[a],
+      second = FRAME_ANCHORS[b];
+    const index = (n: number) => graph.nodes[n];
+    const equal = (p: typeof first, q: typeof first) => p.row === q.row && p.column === q.column;
+    if (
+      !graph.edges.some(
+        (e) =>
+          (equal(index(e.from), first) && equal(index(e.to), second)) ||
+          (equal(index(e.from), second) && equal(index(e.to), first)),
+      )
+    ) {
+      connect(graph, first, second, 'stem');
+    }
+  };
+  // Preserve the inherited base and put pictorial detail last so it can be abbreviated.
+  for (const e of source.edges)
+    connect(graph, source.nodes[e.from], source.nodes[e.to], e.component, e.reflected);
+  if (
+    !MOTIFS[motif]
+      .flat()
+      .some((i) =>
+        graph.nodes.some(
+          (n) => n.row === FRAME_ANCHORS[i].row && n.column === FRAME_ANCHORS[i].column,
+        ),
+      )
+  ) {
+    connect(graph, graph.nodes[0], FRAME_ANCHORS[MOTIFS[motif][0][0]], 'stem');
+  }
+  for (const [a, b] of MOTIFS[motif]) join(a, b);
+  return { graph, motif };
+}
+
+function abbreviate(graph: GlyphTopology, components: GlyphComponent[], count: number) {
+  let result = graph;
+  for (let step = 0; step < count && result.edges.length > 2; step++) {
+    // Keep the family root. Remove a detail only if the remaining strokes stay connected.
+    let smaller = result;
+    for (let i = result.edges.length - 1; i > 0; i--) {
+      const candidate = removeEdge(result, i);
+      if (validTopology(candidate, components)) {
+        smaller = candidate;
+        break;
+      }
+    }
+    if (smaller === result) break;
+    result = smaller;
+  }
+  return result;
+}
+
+// Join two consecutive strokes through a degree-two node into one pen movement.
+function fuseJoint(graph: GlyphTopology, components: GlyphComponent[]): GlyphTopology {
+  if (graph.edges.length < 3) return graph;
+  for (const i of graph.nodes.keys()) {
+    const incident = graph.edges.filter((e) => e.from === i || e.to === i);
+    if (incident.length !== 2 || incident.includes(graph.edges[0])) continue;
+    const [a, b] = incident;
+    const other = (edge: typeof a) => graph.nodes[edge.from === i ? edge.to : edge.from];
+    const fused: GlyphTopology = { nodes: [], edges: [] };
+    for (const e of graph.edges) {
+      if (!incident.includes(e))
+        connect(fused, graph.nodes[e.from], graph.nodes[e.to], e.component, e.reflected);
+    }
+    connect(fused, other(a), other(b), a.component, a.reflected);
+    if (validTopology(fused, components)) return fused;
+  }
+  return graph;
+}
+
+export function evolveGeneration(
+  rng: RNG,
+  parent: GlyphGeneration,
+  medium: WritingMedium,
+  speed: number,
+  anchors: Point[],
+  minimumDistance: number,
+): GlyphGeneration {
+  const p = MEDIUM_PRESSURES[medium];
+  const pressure = speed * (0.55 + 0.45 * p.strokeCost);
+  const curveScale = 0.76 + 0.22 * (1 - p.curveCost);
+  const vocabulary: StrokeVocabulary = {
+    ...parent.vocabulary,
+    curvature: parent.vocabulary.curvature * curveScale,
+    preferredAngle: parent.vocabulary.preferredAngle * 0.83 + speed * 0.045,
+  };
+  const components = parent.components.map((component) => {
+    if (component.strokes.length > 1 && rng.next() < pressure * (0.55 + 0.4 * p.liftCost)) {
+      return {
+        id: component.id,
+        strokes: [{ ...component.strokes[0], from: { x: 0, y: 0 }, to: { x: 1, y: 0 } }],
+      };
+    }
+    return {
+      id: component.id,
+      strokes: component.strokes.map((s) => ({ ...s, bend: s.bend * curveScale })),
+    };
+  });
+  const changes: string[] = [];
+  const accepted: GlyphFeatures[] = [];
+  const forms = parent.forms.map((graph) => {
+    const count = Math.floor(pressure * 2.5 + rng.next());
+    const shortened = abbreviate(graph, components, count);
+    const fused = rng.next() < speed * p.liftCost ? fuseJoint(shortened, components) : shortened;
+    const candidates = [
+      {
+        graph: fused,
+        change:
+          fused !== shortened ? 'Fused a joint into one stroke' : 'Abbreviated terminal strokes',
+      },
+      { graph: shortened, change: 'Abbreviated terminal strokes' },
+      { graph, change: 'Inherited outline, regularized strokes' },
+    ];
+    let bestDistance = -1;
+    let selected = candidates[0],
+      feature: GlyphFeatures;
+    for (const candidate of candidates) {
+      const drawing = realizeTopology(candidate.graph, components, vocabulary, anchors);
+      const measured = measureGlyph(candidate.graph, drawing, components);
+      const distance = Math.min(1, ...accepted.map((old) => glyphDistance(old, measured)));
+      if (distance > bestDistance) {
+        bestDistance = distance;
+        selected = candidate;
+        feature = measured;
+      }
+      if (distance >= minimumDistance) break;
+    }
+    accepted.push(feature!);
+    changes.push(
+      selected.graph === graph ? 'Inherited outline, regularized strokes' : selected.change,
+    );
+    return selected.graph;
+  });
+  return { forms, components, vocabulary, changes };
+}
