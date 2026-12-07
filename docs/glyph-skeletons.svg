@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="344" viewBox="0 0 620 344" font-family="sans-serif" font-size="15" fill="#253b38">
+<title>Glyph construction frame</title>
+<desc>Three skeletons on the same guides, first at exact anchors and then with seeded jitter.</desc>
+<rect width="620" height="344" fill="#faf8f4"/>
+<text x="196" y="27" text-anchor="middle">Chevron</text>
+<text x="16" y="104">Exact anchors</text>
+<g transform="translate(136 44)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="18.00,84.00 60.00,12.00 102.00,84.00" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="16" y="261">Jitter ±0.06</text>
+<g transform="translate(136 201)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="14.17,82.14 60.73,18.51 101.29,89.66" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="360" y="27" text-anchor="middle">Cross</text>
+<g transform="translate(300 44)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="60.00,12.00 60.00,48.00 60.00,84.00" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="18.00,48.00 60.00,48.00 102.00,48.00" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(300 201)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="60.73,18.51 64.52,51.98 56.83,88.48" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="13.56,43.19 64.52,51.98 99.71,49.28" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="524" y="27" text-anchor="middle">Hooked stem</text>
+<g transform="translate(464 44)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="60.00,12.00 60.00,108.00 102.00,108.00" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(464 201)"><path d="M 18.00 0 v 120 M 60.00 0 v 120 M 102.00 0 v 120 M 0 12.00 h 120 M 0 48.00 h 120 M 0 84.00 h 120 M 0 108.00 h 120" stroke="#d1c8bb"/>
+<polyline points="60.73,18.51 61.19,108.61 100.92,103.27" fill="none" stroke="#253b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
