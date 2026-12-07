@@ -277,7 +277,7 @@ export const PAGE_MANIFEST: PageEntry[] = [
     title: 'Writing System Generator | Vastways',
     heading: 'Writing System Generator',
     kind: 'generator',
-    outputCheck: 'svg',
+    outputCheck: 'preview-image',
   },
   {
     path: '/language',

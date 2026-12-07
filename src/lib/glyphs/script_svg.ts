@@ -23,14 +23,28 @@ export function glyphPath(drawing: Drawing) {
     .join(' ');
 }
 
-function sign(drawing: Drawing, x: number, y: number, size: number, vocabulary: StrokeVocabulary) {
-  return `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${glyphPath(drawing)}" fill="none" stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="${vocabulary.terminal}"/>`;
+function sign(
+  drawing: Drawing,
+  x: number,
+  y: number,
+  size: number,
+  terminal: StrokeVocabulary['terminal'],
+) {
+  return `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${glyphPath(drawing)}" fill="none" stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="${xml(terminal)}"/>`;
 }
 function label(text: string, x: number, y: number, size: number) {
   return `<text x="${x}" y="${y}" font-size="${size}">${xml(text)}</text>`;
 }
 function sheet(title: string, width: number, height: number, elements: string[]) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="sans-serif" fill="${ink}"><title>${xml(title)}</title><rect width="100%" height="100%" fill="${paper}"/>${elements.join('\n')}</svg>`;
+}
+
+export function glyphSvg(
+  drawing: Drawing,
+  caption: string,
+  terminal: StrokeVocabulary['terminal'],
+) {
+  return sheet(caption, 100, 100, [sign(drawing, 0, 0, 100, terminal)]);
 }
 
 export function sampleSvg(system: WritingSystem) {
@@ -41,8 +55,12 @@ export function sampleSvg(system: WritingSystem) {
     let x = 12;
     for (const word of system.sample.slice(row * 2, row * 2 + 2)) {
       for (const index of word) {
-        elements.push(sign(drawTextSign(system, index), x, row * 53 + 5, 46, vocabulary));
-        x += 39;
+        const drawing = drawTextSign(system, index);
+        const coordinates = drawing.flat().map((point) => point.x * 46);
+        const left = Math.min(...coordinates),
+          right = Math.max(...coordinates);
+        elements.push(sign(drawing, x - left, row * 53 + 5, 46, vocabulary.terminal));
+        x += right - left + 6;
       }
       x += 18;
     }
@@ -66,7 +84,7 @@ export function specimenSvg(system: WritingSystem) {
       const x = 20 + (i % 8) * 66,
         top = y + Math.floor(i / 8) * 75;
       elements.push(
-        sign(drawGrapheme(system, index), x, top, 50, stage.vocabulary),
+        sign(drawGrapheme(system, index), x, top, 50, stage.vocabulary.terminal),
         label(system.inventory.graphemes[index].reading, x + 12, top + 65, 12),
       );
     });
@@ -77,7 +95,7 @@ export function specimenSvg(system: WritingSystem) {
     elements.push(label('Vowel marks', 20, y, 16));
     system.rules.forEach((r, i) =>
       elements.push(
-        sign(r.strokes, 20 + 66 * i, y + 7, 36, stage.vocabulary),
+        sign(r.strokes, 20 + 66 * i, y + 7, 36, stage.vocabulary.terminal),
         label(r.vowel, 32 + 66 * i, y + 59, 12),
       ),
     );
@@ -93,7 +111,7 @@ export function specimenSvg(system: WritingSystem) {
             60 + 60 * j,
             y,
             38,
-            stage.vocabulary,
+            stage.vocabulary.terminal,
           ),
         ),
       );

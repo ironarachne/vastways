@@ -11,7 +11,7 @@
     drawGrapheme,
     drawTextSign,
     generateWritingSystem,
-    glyphPath,
+    glyphSvg,
     realizeComponent,
     sampleSvg,
     specimenSvg,
@@ -66,16 +66,13 @@
 
 {#snippet glyph(drawing: Drawing, caption: string, cap: 'round' | 'butt' | 'square')}
   <figure>
-    <svg viewBox="0 0 100 100" role="img" aria-label={caption}
-      ><path
-        d={glyphPath(drawing)}
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3.8"
-        stroke-linecap={cap}
-        stroke-linejoin="round"
-      /></svg
-    >
+    <img
+      src={'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(glyphSvg(drawing, caption, cap))}
+      alt={caption}
+      width="100"
+      height="100"
+    />
     <figcaption>{caption}</figcaption>
   </figure>
 {/snippet}
@@ -244,7 +241,8 @@
     text-align: center;
     min-width: 0;
   }
-  figure svg {
+  figure img {
+    height: auto;
     display: block;
     width: 100%;
     max-width: 4rem;
