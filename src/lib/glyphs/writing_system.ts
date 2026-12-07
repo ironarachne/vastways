@@ -146,7 +146,7 @@ export function generateWritingSystem(seed: string, options: ScriptOptions = {})
     history.push(
       evolveGeneration(rng, history[i], medium, speed, anchors, thresholds.distinctiveness),
     );
-  const sampleSize = signs.length * Math.max(1, rules.length);
+  const sampleSize = signs.length * (1 + rules.length);
   const sample = Array.from({ length: 6 }, () =>
     Array.from({ length: rng.int(2, 5) }, () => rng.int(0, sampleSize - 1)),
   );
@@ -161,6 +161,7 @@ export function generateWritingSystem(seed: string, options: ScriptOptions = {})
     familyIds,
     history,
     motifs,
+    inherentVowel: type === 'abugida' ? 'ə' : null,
     rules,
     reports,
     thresholds,
@@ -186,11 +187,14 @@ export function drawGrapheme(
 
 export function drawTextSign(system: WritingSystem, index: number): Drawing {
   if (!system.rules.length) return drawGrapheme(system, index);
-  const base = Math.floor(index / system.rules.length);
-  const rule = system.rules[index % system.rules.length];
+  const columns = 1 + system.rules.length;
+  const base = Math.floor(index / columns);
+  const column = index % columns;
   const era = system.history[system.history.length - 1];
   const graph = era.forms[base];
-  if (!graph || !rule) throw new RangeError('Unknown syllable');
+  if (!graph || !Number.isInteger(column)) throw new RangeError('Unknown syllable');
+  if (column === 0) return drawGrapheme(system, base);
+  const rule = system.rules[column - 1];
   // Only the terminal component changes. The reserved band and the remaining family
   // skeleton stay identical across vowels.
   const edges = graph.edges.map((edge, i) => {

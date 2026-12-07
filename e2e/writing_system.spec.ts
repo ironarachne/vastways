@@ -21,7 +21,7 @@ test('a locked abugida reproduces its sample, vowel matrix, history and SVG expo
   await generate.click();
   await expect(sample).toHaveAttribute('src', first!);
   await page.getByText('Consonant × vowel matrix', { exact: true }).click();
-  await expect(page.locator('.matrix figure')).toHaveCount(75);
+  await expect(page.locator('.matrix figure')).toHaveCount(90);
   await page.getByRole('combobox', { name: 'Grapheme', exact: true }).selectOption('1');
   await expect(page.locator('.lineage figure')).toHaveCount(3);
   const download = page.waitForEvent('download');

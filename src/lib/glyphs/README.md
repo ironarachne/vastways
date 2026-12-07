@@ -35,7 +35,8 @@ and `attempts` to tune selection or inspect its best fallback.
 `drawGrapheme(system, index, stage?)` returns normalized strokes, including historical
 forms or independent vowel marks. `drawTextSign(system, index)` resolves the signs in
 sample words. For an abugida its index is the consonant index times the number of vowels,
-plus the vowel index. `sampleSvg` and `specimenSvg` export self-contained SVGs.
+plus the vowel index. Column zero carries the inherent vowel /ə/ on the bare base.
+Columns one through five apply the corresponding vowel marks. `sampleSvg` and `specimenSvg` export self-contained SVGs.
 
 Generate a specimen with
 `npx vite-node scripts/render_writing_system.ts --seed estuary --type abugida --medium brush --generations 2 --pictographs --out /tmp/estuary.svg`.

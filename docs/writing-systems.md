@@ -70,6 +70,7 @@ classDiagram
         +string seed
         +WritingSystemType type
         +WritingMedium medium
+        +string inherentVowel
         +GraphemeInventory inventory
         +GlyphGeneration[] history
     }
@@ -100,7 +101,7 @@ classDiagram
 
 Alphabets and abjads assign signs to sounds, syllabaries to syllables, logographies to
 concepts, and mixed inventories to both sounds and concepts. An abugida has a consonant
-inventory and separate vowel modifiers. Its composition rule reserves a band around the
+inventory, an inherent vowel /ə/ on each bare base, and five separate vowel modifiers. Its composition rule reserves a band around the
 base, so the same base and mark survive across the syllable matrix. Some vowels also substitute or reflect
 the terminal component. A stable root anchors each member of a family.
 
@@ -124,7 +125,7 @@ route with a locked seed, inspect it at phone widths and include specimen images
 
 The quill alphabet uses the seed `estuary` and zero historical generations. The stone
 abugida uses `basalt`, pictographic ancestors and two generations. Its matrix shows
-the same five marks attached across all fifteen consonants.
+the inherent vowel and the same five marks across all fifteen consonants.
 
 ![Quill alphabet](writing-system-alphabet.png)
 

@@ -102,6 +102,7 @@ export type WritingSystem = {
   familyIds: string[];
   history: GlyphGeneration[];
   motifs: string[];
+  inherentVowel: string | null;
   rules: CompositionRule[];
   reports: SelectionReport[];
   thresholds: GlyphThresholds;

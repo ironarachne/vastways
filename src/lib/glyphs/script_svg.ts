@@ -91,7 +91,7 @@ export function specimenSvg(system: WritingSystem) {
     y += Math.ceil(ids.length / 8) * 75 + 15;
     elements.push(`<path d="M20 ${y - 10}h520" stroke="${rule}"/>`);
   }
-  if (system.rules.length) {
+  if (system.inherentVowel) {
     elements.push(label('Vowel marks', 20, y, 16));
     system.rules.forEach((r, i) =>
       elements.push(
@@ -101,13 +101,15 @@ export function specimenSvg(system: WritingSystem) {
     );
     y += 86;
     elements.push(label('Consonant × vowel', 20, y, 16));
-    y += 10;
+    const vowels = [system.inherentVowel, ...system.rules.map((r) => r.vowel)];
+    vowels.forEach((vowel, j) => elements.push(label(vowel, 76 + 60 * j, y + 22, 13)));
+    y += 28;
     for (let i = 0; i < stage.forms.length; i++) {
       elements.push(label(system.inventory.graphemes[i].reading, 20, y + 27, 13));
-      system.rules.forEach((_, j) =>
+      vowels.forEach((_, j) =>
         elements.push(
           sign(
-            drawTextSign(system, i * system.rules.length + j),
+            drawTextSign(system, i * vowels.length + j),
             60 + 60 * j,
             y,
             38,

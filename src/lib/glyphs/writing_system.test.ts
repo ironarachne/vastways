@@ -204,8 +204,10 @@ describe('graphemes, composition and history', () => {
     const marks = system.rules;
     expect(new Set(marks.map((r) => r.zone)).size).toBe(1);
     expect(new Set(marks.map((r) => r.operation)).size).toBe(3);
-    const drawings = Array.from({ length: 75 }, (_, i) => drawTextSign(system, i));
-    expect(new Set(drawings.map(glyphPath)).size).toBe(75);
+    expect(drawTextSign(system, 0)).toEqual(drawGrapheme(system, 0));
+    expect(system.inherentVowel).toBe('ə');
+    const drawings = Array.from({ length: 90 }, (_, i) => drawTextSign(system, i));
+    expect(new Set(drawings.map(glyphPath)).size).toBe(90);
     expect(drawGrapheme(system, 15)).toEqual(marks[0].strokes);
     for (const zone of ['above', 'below', 'left', 'right'] as const) {
       const drawing = composeSyllable(drawGrapheme(system, 0), { ...marks[0], zone });
@@ -219,7 +221,7 @@ describe('graphemes, composition and history', () => {
         expect(Math.max(...mark)).toBeLessThan(Math.min(...body));
       else expect(Math.min(...mark)).toBeGreaterThan(Math.max(...body));
     }
-    expect(() => drawTextSign(system, 75)).toThrow();
+    expect(() => drawTextSign(system, 90)).toThrow();
     expect(() => drawGrapheme(system, -1)).toThrow();
     expect(() => drawGrapheme(system, 0, 7)).toThrow();
   });

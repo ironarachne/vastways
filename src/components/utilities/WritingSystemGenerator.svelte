@@ -119,7 +119,10 @@
     <p>
       Strokes use {era.vocabulary.allowed.join(', ')} forms with {cap} terminals.
       {#if script.rules.length}
-        Vowels attach {script.rules[0].zone} the base.{/if}
+        An unmarked base carries /{script.inherentVowel}/. Other vowels use marks
+        {script.rules[0].zone === 'left' || script.rules[0].zone === 'right'
+          ? 'to the ' + script.rules[0].zone + ' of'
+          : script.rules[0].zone} the base.{/if}
     </p>
     <h2>Grapheme inventory</h2>
     {#each script.families as family (family.id)}
@@ -134,7 +137,8 @@
         {/each}
       </div>
     {/each}
-    {#if script.rules.length}
+    {#if script.inherentVowel}
+      {@const vowels = [script.inherentVowel, ...script.rules.map((rule) => rule.vowel)]}
       <h3>Vowel marks</h3>
       <div class="signs">
         {#each script.rules as rule (rule.vowel)}{@render glyph(
@@ -147,9 +151,9 @@
         <summary>Consonant × vowel matrix</summary>
         {#each era.forms as _, i (i)}
           <div class="matrix">
-            {#each script.rules as rule, j (rule.vowel)}{@render glyph(
-                drawTextSign(script, i * script.rules.length + j),
-                script.inventory.graphemes[i].reading + rule.vowel,
+            {#each vowels as vowel, j (vowel)}{@render glyph(
+                drawTextSign(script, i * vowels.length + j),
+                script.inventory.graphemes[i].reading + vowel,
                 cap,
               )}{/each}
           </div>
@@ -233,7 +237,7 @@
   }
   .matrix {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     margin-block: 0.4rem;
   }
   figure {
