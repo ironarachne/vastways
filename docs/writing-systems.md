@@ -138,3 +138,58 @@ Reproduce the vector originals from the repository root.
 npx vite-node scripts/render_writing_system.ts --seed estuary --type alphabet --medium quill --out /tmp/estuary.svg
 npx vite-node scripts/render_writing_system.ts --seed basalt --type abugida --medium stone --generations 2 --pictographs --out /tmp/basalt.svg
 ```
+
+## Measuring legibility
+
+Family members keep their root stroke. A new branch follows a frame guide or a one-step
+diagonal, and moving a tip keeps its joint in place. Selection compares the ink at text size
+after aligning horizontal bearings. It checks for strokes that track within a pen width plus
+a pixel of each other for a sustained run, and for enclosed spaces that collapse to a few
+pixels. The same checks apply to pictographic details, historical changes, and the compressed
+body of an abugida. An optional terminal substitution reverts to the base if it crowds the
+finished syllable. The five vowel marks use simple strokes that stay visible at modifier size.
+
+Run the independent font comparison on either exported vector specimen. It needs Python 3,
+Pillow, fontTools, the `rsvg-convert` executable and DejaVu Sans. Supply an explicit TrueType
+file with `--font` and select its supported reference scripts with `--scripts`. The JSON
+records the font's SHA-256 digest so later comparisons can use the same outlines.
+
+```sh
+python3 scripts/measure_writing_system.py /tmp/estuary.svg
+python3 scripts/measure_writing_system.py /tmp/basalt.svg
+```
+
+The comparison reads the labeled base inventory from the SVG, preserving pen width, caps and
+joins. It rasterizes the reference letters from the font. Each inventory is scaled uniformly
+to a median ink height of 16 pixels. Three measurements answer different questions.
+
+- **Subpixel gap fraction** counts horizontal and vertical gaps bounded by ink at four times
+  resolution. It reports the fraction narrower than one output pixel. Acute joins can also
+  contribute to this fraction.
+- **Nearest-letter distance** compares centered, antialiased text-size masks using one minus
+  their weighted intersection over union. Zero means identical ink. The report includes the
+  median nearest distance and the closest labeled pair.
+- **Direction spread** measures how far a typical letter's distribution of contour angles
+  differs from the inventory average. It helps identify inventories with inconsistent stroke
+  directions.
+
+The report flags measurements outside the range of equally sized samples of Latin, Greek,
+Cyrillic, Georgian and Hebrew letters. For larger inventories it also reports the full set
+and identifies the sample size used for comparison. These measurements guide visual review.
+The choice of reference typeface, pen weight and script can all influence the results.
+
+| Specimen                  | Subpixel gaps before → after | Closest-pair distance before → after | Direction spread after |
+| ------------------------- | ---------------------------- | ------------------------------------ | ---------------------- |
+| `estuary`, quill alphabet | 11.49% → 3.86%               | 0.528 → 0.559                        | 0.199                  |
+| `basalt`, stone abugida   | 11.66% → 6.05%               | 0.485 → 0.628                        | 0.316                  |
+
+The baseline is PR commit `df6af921`. With DejaVu Sans Book (SHA-256
+`6038a160b491e121c1f12c7bccb4a9c8730296e3adc1086a059404ed84b7451c`), both revised
+inventories fall inside the reference direction-spread range. The quill alphabet also falls
+inside the reference gap range. The stone abugida exceeds its reference gap range of
+2.20–4.34%. Both inventories have a higher median nearest-letter distance than the reference
+samples. The matrix has separate regression coverage for spacing in all 90 combinations.
+
+As a separate check, alphabets generated with seeds `headwater` and `tidal` had fewer
+subpixel gaps in all five media. Across those ten inventories the mean fraction fell from
+12.20% to 6.82%.

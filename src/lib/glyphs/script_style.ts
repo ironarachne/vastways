@@ -111,8 +111,12 @@ export function generateComponents(vocabulary: StrokeVocabulary): GlyphComponent
   const elbow = [stroke('straight', 0, 0, 0.62, bend), stroke('straight', 0.62, bend, 1, 0)];
   const shoulder = allowed.includes('arc') ? [stroke('arc', 0, 0, 1, 0, bend)] : elbow;
   const hook = allowed.includes('curve')
-    ? [stroke('curve', 0, 0, 1, 0, bend)]
-    : [stroke('straight', 0, 0, 0.82, -bend), stroke('straight', 0.82, -bend, 1, 0)];
+    ? [stroke('curve', 0, 0, 1, 0, bend * 0.38)]
+    : [
+        stroke('straight', 0, 0, 0.7, 0),
+        stroke('straight', 0.7, 0, 1, -0.18),
+        stroke('straight', 1, -0.18, 1, 0),
+      ];
   return [
     { id: 'stem', strokes: [line] },
     { id: 'shoulder', strokes: shoulder },
@@ -121,7 +125,7 @@ export function generateComponents(vocabulary: StrokeVocabulary): GlyphComponent
     {
       id: 'bowl',
       strokes: allowed.includes('loop')
-        ? [stroke('loop', 0, 0, 1, 0, bend)]
+        ? [stroke('loop', 0, 0, 1, 0, Math.max(0.28, bend))]
         : [
             stroke('straight', 0, 0, 0.25, -0.22),
             stroke('straight', 0.25, -0.22, 0.75, -0.22),
@@ -133,7 +137,7 @@ export function generateComponents(vocabulary: StrokeVocabulary): GlyphComponent
       strokes: [
         line,
         allowed.includes('dot')
-          ? stroke('dot', 1, 0, 1, 0, 0.055)
+          ? stroke('dot', 0.82, 0.28, 0.82, 0.28, 0.075)
           : stroke('straight', 1, 0, 0.84, 0.18),
       ],
     },

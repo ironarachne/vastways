@@ -1,9 +1,10 @@
+import { spacingPenalty } from './stroke_spacing';
 import { RNG } from '@ironarachne/rng';
-import { addPictograph, evolveGeneration } from './evolution';
+import { addPictograph, chooseMotif, evolveGeneration } from './evolution';
 import { assessCandidate, DEFAULT_THRESHOLDS, measureGlyph } from './glyph_scoring';
 import { composeSyllable, compositionRules, generateGraphemes } from './graphemes';
 import type { Point } from './glyph_types';
-import { realizeTopology, scriptAnchors } from './realization';
+import { openCrowdedStrokes, realizeTopology, scriptAnchors } from './realization';
 import {
   generateComponents,
   generateGrammar,
@@ -15,7 +16,9 @@ import { generateFamilies, mutateTopology, validTopology } from './topology';
 import {
   WRITING_MEDIA,
   WRITING_SYSTEM_TYPES,
+  type CompositionZone,
   type Drawing,
+  type Grapheme,
   type GlyphComponent,
   type GlyphFamily,
   type GlyphFeatures,
@@ -41,6 +44,7 @@ type SelectionContext = {
   anchors: Point[];
   thresholds: GlyphThresholds;
   attempts: number;
+  zone?: CompositionZone;
 };
 
 function selectMember(
@@ -49,6 +53,8 @@ function selectMember(
   member: number,
   accepted: GlyphFeatures[],
   context: SelectionContext,
+  sign: Grapheme,
+  motif?: ReturnType<typeof chooseMotif>,
 ) {
   const { grammar, components, vocabulary, anchors, thresholds } = context;
   const parent = family.base;
@@ -57,12 +63,12 @@ function selectMember(
     | { graph: GlyphTopology; feature: GlyphFeatures; report: SelectionReport; score: number }
     | undefined;
   let graph = parent;
+  let bestBase = parent;
   let attempts = 0;
   while (attempts < context.attempts) {
     attempts++;
     if (member || attempts > 1) {
-      graph =
-        grammar.familyResemblance >= 0.8 || attempts % 3 === 0 ? parent : (best?.graph ?? parent);
+      graph = grammar.familyResemblance >= 0.8 || attempts % 3 === 0 ? parent : bestBase;
       const count = 1 + Math.floor(2.99 * (1 - grammar.familyResemblance));
       for (let i = 0; i < count; i++) graph = mutateTopology(rng, graph, grammar, components);
     }
@@ -70,24 +76,47 @@ function selectMember(
       reasons.add('disconnected graph');
       continue;
     }
+    const base = graph;
+    if (motif)
+      graph = addPictograph(
+        rng,
+        base,
+        sign,
+        motif,
+        (g) =>
+          spacingPenalty(realizeTopology(g, components, vocabulary, anchors), context.zone) === 0,
+      ).graph;
+    if (attempts === 1) {
+      graph = openCrowdedStrokes(graph, components, vocabulary, anchors, context.zone);
+    }
     const drawing = realizeTopology(graph, components, vocabulary, anchors);
     const feature = measureGlyph(graph, drawing, components);
     const report = assessCandidate(feature, accepted, thresholds);
+    const crowding = spacingPenalty(drawing, context.zone);
+    const clear = crowding === 0;
+    if (!clear) {
+      report.metThresholds = false;
+      report.reasons.push('strokes run together at text size');
+    }
     const familyComponents = new Set(parent.edges.map((e) => e.component));
     const reuse =
       graph.edges.filter((e) => familyComponents.has(e.component)).length / graph.edges.length;
     const complexityFit =
       1 - Math.min(1, Math.abs(graph.edges.length - (2 + 2 * grammar.complexity)) / 4);
     const score =
+      (clear ? 4 : -crowding) +
       (report.metThresholds ? 2 : 0) +
       0.55 * report.distance +
       0.25 * report.coherence +
       0.08 * reuse +
       0.06 * complexityFit +
       0.06 * feature.balance;
-    if (!best || score > best.score) best = { graph, feature, report, score };
+    if (!best || score > best.score) {
+      best = { graph, feature, report, score };
+      bestBase = base;
+    }
     for (const reason of report.reasons) reasons.add(reason);
-    if (best.report.metThresholds && (!member || attempts >= 3)) break;
+    if (best.report.metThresholds && (!member || attempts >= 8)) break;
   }
   if (!best) throw new Error('Glyph family produced no valid candidate');
   return { ...best, report: { ...best.report, attempts, reasons: [...reasons] } };
@@ -119,18 +148,32 @@ export function generateWritingSystem(seed: string, options: ScriptOptions = {})
     reports: SelectionReport[] = [];
   const motifs: string[] = [],
     familyIds: string[] = [];
-  const context = { grammar, components, vocabulary, anchors, thresholds, attempts };
+  const context = {
+    grammar,
+    components,
+    vocabulary,
+    anchors,
+    thresholds,
+    attempts,
+    zone: rules[0]?.zone,
+  };
   for (const [i, sign] of signs.entries()) {
     const family = families[i % families.length];
-    const selected = selectMember(rng, family, Math.floor(i / families.length), accepted, context);
+    const motif = options.pictographs ? chooseMotif(rng, sign) : undefined;
+    const selected = selectMember(
+      rng,
+      family,
+      Math.floor(i / families.length),
+      accepted,
+      context,
+      sign,
+      motif,
+    );
     accepted.push(selected.feature);
     reports.push(selected.report);
     familyIds.push(family.id);
-    if (options.pictographs) {
-      const { graph, motif } = addPictograph(rng, selected.graph, sign);
-      forms.push(graph);
-      motifs.push(motif);
-    } else forms.push(selected.graph);
+    forms.push(selected.graph);
+    if (motif) motifs.push(motif);
   }
   const history = [
     {
@@ -144,7 +187,15 @@ export function generateWritingSystem(seed: string, options: ScriptOptions = {})
   ];
   for (let i = 0; i < generations; i++)
     history.push(
-      evolveGeneration(rng, history[i], medium, speed, anchors, thresholds.distinctiveness),
+      evolveGeneration(
+        rng,
+        history[i],
+        medium,
+        speed,
+        anchors,
+        thresholds.distinctiveness,
+        context.zone,
+      ),
     );
   const sampleSize = signs.length * (1 + rules.length);
   const sample = Array.from({ length: 6 }, () =>
@@ -188,12 +239,12 @@ export function drawGrapheme(
 export function drawTextSign(system: WritingSystem, index: number): Drawing {
   if (!system.rules.length) return drawGrapheme(system, index);
   const columns = 1 + system.rules.length;
-  const base = Math.floor(index / columns);
+  const baseIndex = Math.floor(index / columns);
   const column = index % columns;
   const era = system.history[system.history.length - 1];
-  const graph = era.forms[base];
+  const graph = era.forms[baseIndex];
   if (!graph || !Number.isInteger(column)) throw new RangeError('Unknown syllable');
-  if (column === 0) return drawGrapheme(system, base);
+  if (column === 0) return drawGrapheme(system, baseIndex);
   const rule = system.rules[column - 1];
   // Only the terminal component changes. The reserved band and the remaining family
   // skeleton stay identical across vowels.
@@ -203,11 +254,15 @@ export function drawTextSign(system: WritingSystem, index: number): Drawing {
     if (rule.operation === 'reflect') return { ...edge, reflected: !edge.reflected };
     return edge;
   });
-  const drawing = realizeTopology(
+  const base = drawGrapheme(system, baseIndex);
+  const marked = composeSyllable(base, rule);
+  if (rule.operation === 'mark') return marked;
+  const variant = realizeTopology(
     { ...graph, edges },
     era.components,
     era.vocabulary,
     system.anchors,
   );
-  return composeSyllable(drawing, rule);
+  const composed = composeSyllable(variant, rule);
+  return spacingPenalty(composed) === 0 ? composed : marked;
 }

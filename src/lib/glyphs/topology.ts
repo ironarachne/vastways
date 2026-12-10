@@ -1,12 +1,6 @@
 import type { RNG } from '@ironarachne/rng';
 import { GLYPH_COLUMNS, GLYPH_ROWS, type Anchor } from './glyph_types';
-import type {
-  GlyphComponent,
-  GlyphEdge,
-  GlyphFamily,
-  GlyphTopology,
-  ScriptGrammar,
-} from './script_types';
+import type { GlyphComponent, GlyphFamily, GlyphTopology, ScriptGrammar } from './script_types';
 
 export const FRAME_ANCHORS: Anchor[] = GLYPH_ROWS.flatMap((row) =>
   GLYPH_COLUMNS.map((column) => ({ row, column })),
@@ -29,16 +23,19 @@ export const TOPOLOGY_TEMPLATES = {
     [4, 7],
   ],
   cycle: [
-    [1, 5],
-    [5, 6],
-    [6, 1],
+    [0, 2],
+    [2, 8],
+    [8, 6],
+    [6, 0],
   ],
   'double-cycle': [
-    [1, 3],
-    [3, 4],
-    [4, 1],
-    [4, 8],
-    [8, 3],
+    [0, 3],
+    [3, 6],
+    [6, 8],
+    [8, 5],
+    [5, 2],
+    [2, 0],
+    [3, 5],
   ],
   cross: [
     [1, 4],
@@ -151,9 +148,12 @@ export function generateFamilies(rng: RNG, grammar: ScriptGrammar): GlyphFamily[
     );
     choices.splice(choices.indexOf(template), 1);
     const base: GlyphTopology = { nodes: [], edges: [] };
-    const preferred = chooseComponent(rng, grammar, 'stem');
+    // One treatment for bent strokes across the family. Long uprights and bars
+    // carry its outline and stay simple enough to take a branch or a crossbar.
+    const preferred = rng.next() < grammar.angularity ? 'stem' : 'shoulder';
     for (const [a, b] of TOPOLOGY_TEMPLATES[template]) {
-      connect(base, FRAME_ANCHORS[a], FRAME_ANCHORS[b], chooseComponent(rng, grammar, preferred));
+      const upright = a % 3 === b % 3;
+      connect(base, FRAME_ANCHORS[a], FRAME_ANCHORS[b], upright ? 'stem' : preferred);
     }
     return { id: `Family ${i + 1}`, template, base };
   });
@@ -168,26 +168,53 @@ export function mutateTopology(
   const graph = { nodes: [...source.nodes], edges: source.edges.map((e) => ({ ...e })) };
   // Retain the first family attachment as a recognizable inherited feature.
   const edgeIndex = rng.int(1, graph.edges.length - 1);
-  const edge: GlyphEdge = graph.edges[edgeIndex];
-  const edits = ['replace', 'move', 'attach'];
-  if (grammar.symmetry >= 0.3) edits.push('reflect');
-  if (graph.edges.length > 2) edits.push('remove');
-  const edit = rng.item(edits);
-  const free = FRAME_ANCHORS.filter(
-    (a) => !graph.nodes.some((b) => anchorIndex(a) === anchorIndex(b)),
-  );
-  if (edit === 'remove' || (edit === 'attach' && graph.edges.length > 4)) {
+  const edge = graph.edges[edgeIndex];
+  const occupied = graph.nodes.map(anchorIndex);
+  const root = graph.edges[0];
+  const free = FRAME_ANCHORS.filter((a) => !occupied.includes(anchorIndex(a)));
+  // A branch extends along one guide, or along the shared one-step diagonal.
+  // Never drag an interior junction (and all its incident strokes) across the frame.
+  const sitesFrom = (node: number) =>
+    free.filter((site) => {
+      const from = occupied[node],
+        to = anchorIndex(site);
+      const dx = Math.abs((from % 3) - (to % 3));
+      const dy = Math.abs(Math.floor(from / 3) - Math.floor(to / 3));
+      return dx + dy === 1 || (grammar.branching >= 0.3 && dx === 1 && dy === 1);
+    });
+  const edit = rng.item(['extend', 'attach', 'open', 'bend']);
+  if (edit === 'open' && graph.edges.length > 2) {
     const smaller = removeEdge(graph, edgeIndex);
     if (validTopology(smaller, components)) return smaller;
   }
-  if (edit === 'reflect') edge.reflected = !edge.reflected;
-  else if (edit === 'move' && free.length) {
-    const root = graph.edges[0];
-    const movable = [edge.from, edge.to].filter((n) => n !== root.from && n !== root.to);
-    if (movable.length) graph.nodes[rng.item(movable)] = { ...rng.item(free) };
-    else edge.component = chooseComponent(rng, grammar, 'shoulder');
-  } else if (edit === 'attach' && graph.edges.length < 4 && free.length) {
-    connect(graph, rng.item(graph.nodes), rng.item(free), chooseComponent(rng, grammar, 'hook'));
-  } else edge.component = rng.item(components.filter((c) => c.id !== edge.component)).id;
+  if (edit === 'extend') {
+    for (const [tip, joint] of [
+      [edge.to, edge.from],
+      [edge.from, edge.to],
+    ]) {
+      if (tip === root.from || tip === root.to) continue;
+      if (graph.edges.filter((e) => e.to === tip || e.from === tip).length !== 1) continue;
+      const sites = sitesFrom(joint);
+      if (sites.length) {
+        graph.nodes[tip] = rng.item(sites);
+        return graph;
+      }
+    }
+  }
+  if (edit !== 'bend' && graph.edges.length < 6) {
+    const joins = graph.nodes.map((_, i) => i).filter((i) => sitesFrom(i).length);
+    if (joins.length) {
+      const joint = rng.item(joins);
+      connect(
+        graph,
+        graph.nodes[joint],
+        rng.item(sitesFrom(joint)),
+        chooseComponent(rng, grammar, 'stem'),
+      );
+      return graph;
+    }
+  }
+  edge.component = chooseComponent(rng, grammar, edge.component === 'stem' ? 'shoulder' : 'stem');
+  edge.reflected = grammar.symmetry >= 0.3 && rng.next() < 0.5;
   return graph;
 }

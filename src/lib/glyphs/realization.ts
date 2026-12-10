@@ -1,9 +1,11 @@
+import { spacingPenalty } from './stroke_spacing';
 import type { RNG } from '@ironarachne/rng';
 import { DEFAULT_GLYPH_FRAME, resolveGlyphSkeleton } from './construction_frame';
 import { GLYPH_ROWS, type Path, type Point } from './glyph_types';
-import { anchorIndex, validTopology } from './topology';
+import { anchorIndex, removeEdge, validTopology } from './topology';
 import type {
   ComponentStroke,
+  CompositionZone,
   Drawing,
   GlyphComponent,
   GlyphTopology,
@@ -78,4 +80,37 @@ export function realizeTopology(
       edge.reflected,
     );
   });
+}
+
+// A bounded search can exhaust its budget, and a new pen can close up an
+// inherited shape. Keep the family root and remove the least legible detail.
+export function openCrowdedStrokes(
+  source: GlyphTopology,
+  components: GlyphComponent[],
+  vocabulary: StrokeVocabulary,
+  anchors: Point[],
+  zone?: CompositionZone,
+) {
+  const crowding = (g: GlyphTopology) =>
+    spacingPenalty(realizeTopology(g, components, vocabulary, anchors), zone);
+  let graph = source;
+  let run = crowding(graph);
+  while (run > 0 && graph.edges.length > 1) {
+    let best = graph;
+    let least = Infinity;
+    for (let i = graph.edges.length - 1; i > 0; i--) {
+      const candidate = removeEdge(graph, i);
+      if (!validTopology(candidate, components)) continue;
+      const length = crowding(candidate);
+      if (length < least) {
+        best = candidate;
+        least = length;
+      }
+      if (least === 0) break;
+    }
+    if (best === graph) break;
+    graph = best;
+    run = least;
+  }
+  return graph;
 }

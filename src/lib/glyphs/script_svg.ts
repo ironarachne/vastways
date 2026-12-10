@@ -1,3 +1,4 @@
+import { PEN_WIDTH } from './stroke_spacing';
 import type { Drawing, StrokeVocabulary, WritingSystem } from './script_types';
 import { drawGrapheme, drawTextSign } from './writing_system';
 
@@ -30,7 +31,7 @@ function sign(
   size: number,
   terminal: StrokeVocabulary['terminal'],
 ) {
-  return `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${glyphPath(drawing)}" fill="none" stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="${xml(terminal)}"/>`;
+  return `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${glyphPath(drawing)}" fill="none" stroke="${ink}" stroke-width="${PEN_WIDTH * 100}" stroke-linejoin="round" stroke-linecap="${xml(terminal)}"/>`;
 }
 function label(text: string, x: number, y: number, size: number) {
   return `<text x="${x}" y="${y}" font-size="${size}">${xml(text)}</text>`;

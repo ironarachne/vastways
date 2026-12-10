@@ -1,5 +1,6 @@
 import type { Point } from './glyph_types';
 import { realizeComponent } from './realization';
+import { fitBase } from './stroke_spacing';
 import type { RNG } from '@ironarachne/rng';
 import type {
   CompositionRule,
@@ -82,7 +83,7 @@ const MARKS: number[][][] = [
   [[0.3, 0.8, 0.7, 0.2]],
   [[0.18, 0.8, 0.5, 0.2, 0.82, 0.8]],
   [[0.2, 0.2, 0.2, 0.8, 0.8, 0.8]],
-  [[0.18, 0.2, 0.5, 0.8, 0.82, 0.2, 0.82, 0.8]],
+  [[0.5, 0.12, 0.5, 0.88]],
 ];
 
 export function compositionRules(
@@ -108,9 +109,9 @@ export function compositionRules(
     strokes: marks[i].flatMap((coords) => {
       const line: Point[] = [];
       for (let j = 0; j < coords.length; j += 2) line.push({ x: coords[j], y: coords[j + 1] });
-      return line
-        .slice(1)
-        .flatMap((end, j) => realizeComponent(component, vocabulary, line[j], end));
+      // At modifier scale a decorated hook or fork collapses into a blob.
+      const pen = components.find((c) => c.id === 'stem')!;
+      return line.slice(1).flatMap((end, j) => realizeComponent(pen, vocabulary, line[j], end));
     }),
   }));
 }
@@ -118,19 +119,12 @@ export function compositionRules(
 export function composeSyllable(base: Drawing, rule: CompositionRule): Drawing {
   const vertical = rule.zone === 'above' || rule.zone === 'below';
   const leading = rule.zone === 'above' || rule.zone === 'left';
-  const baseScale = 0.71,
-    markScale = 0.28;
-  const body = base.map((path) =>
-    path.map(({ x, y }) =>
-      vertical
-        ? { x, y: y * baseScale + (leading ? 1 - baseScale : 0) }
-        : { x: x * baseScale + (leading ? 1 - baseScale : 0), y },
-    ),
-  );
+  const markScale = 0.3;
+  const body = fitBase(base, rule.zone);
   const mark = rule.strokes.map((path) =>
     path.map(({ x, y }) => ({
-      x: x * markScale + (vertical ? 0.36 : leading ? 0 : 1 - markScale),
-      y: y * markScale + (vertical ? (leading ? 0 : 1 - markScale) : 0.36),
+      x: x * markScale + (vertical ? 0.35 : leading ? 0 : 1 - markScale),
+      y: y * markScale + (vertical ? (leading ? 0 : 1 - markScale) : 0.35),
     })),
   );
   return [...body, ...mark];

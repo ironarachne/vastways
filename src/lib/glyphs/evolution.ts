@@ -1,12 +1,14 @@
+import { spacingPenalty } from './stroke_spacing';
 import type { RNG } from '@ironarachne/rng';
 import { MOTIF_CONCEPTS } from './graphemes';
-import { realizeTopology } from './realization';
+import { openCrowdedStrokes, realizeTopology } from './realization';
 import { glyphDistance, measureGlyph } from './glyph_scoring';
 import type { Point } from './glyph_types';
 import type { GlyphFeatures } from './script_types';
 import { MEDIUM_PRESSURES } from './script_style';
 import { anchorIndex, connect, FRAME_ANCHORS, removeEdge, validTopology } from './topology';
 import type {
+  CompositionZone,
   GlyphComponent,
   GlyphGeneration,
   GlyphTopology,
@@ -58,41 +60,36 @@ const MOTIFS = {
 };
 type Motif = keyof typeof MOTIFS;
 
-export function addPictograph(rng: RNG, source: GlyphTopology, sign: Grapheme) {
+export function chooseMotif(rng: RNG, sign: Grapheme) {
   const names = Object.keys(MOTIFS) as Motif[];
-  const motif =
-    names.find((name) => MOTIF_CONCEPTS[name].includes(sign.reading)) ?? rng.item(names);
-  const graph: GlyphTopology = { nodes: [], edges: [] };
-  const join = (a: number, b: number) => {
-    const first = FRAME_ANCHORS[a],
-      second = FRAME_ANCHORS[b];
-    const index = (n: number) => graph.nodes[n];
-    const equal = (p: typeof first, q: typeof first) => p.row === q.row && p.column === q.column;
+  return names.find((name) => MOTIF_CONCEPTS[name].includes(sign.reading)) ?? rng.item(names);
+}
+
+export function addPictograph(
+  rng: RNG,
+  source: GlyphTopology,
+  sign: Grapheme,
+  motif = chooseMotif(rng, sign),
+  accepts: (candidate: GlyphTopology) => boolean = () => true,
+) {
+  const graph = { nodes: [...source.nodes], edges: [...source.edges] };
+  // Borrow up to two connected strokes of the motif. Superimposing an entire
+  // pictograph on an unrelated outline creates retraced strokes and tiny counters.
+  for (const [a, b] of MOTIFS[motif]) {
+    const occupied = graph.nodes.map(anchorIndex);
+    const from = occupied.indexOf(a),
+      to = occupied.indexOf(b);
+    if (from < 0 && to < 0) continue;
     if (
-      !graph.edges.some(
-        (e) =>
-          (equal(index(e.from), first) && equal(index(e.to), second)) ||
-          (equal(index(e.from), second) && equal(index(e.to), first)),
-      )
-    ) {
-      connect(graph, first, second, 'stem');
-    }
-  };
-  // Preserve the inherited base and put pictorial detail last so it can be abbreviated.
-  for (const e of source.edges)
-    connect(graph, source.nodes[e.from], source.nodes[e.to], e.component, e.reflected);
-  if (
-    !MOTIFS[motif]
-      .flat()
-      .some((i) =>
-        graph.nodes.some(
-          (n) => n.row === FRAME_ANCHORS[i].row && n.column === FRAME_ANCHORS[i].column,
-        ),
-      )
-  ) {
-    connect(graph, graph.nodes[0], FRAME_ANCHORS[MOTIFS[motif][0][0]], 'stem');
+      graph.edges.some((e) => (e.from === from && e.to === to) || (e.from === to && e.to === from))
+    )
+      continue;
+    const candidate = { nodes: [...graph.nodes], edges: [...graph.edges] };
+    connect(candidate, FRAME_ANCHORS[a], FRAME_ANCHORS[b], 'stem');
+    if (!accepts(candidate)) continue;
+    Object.assign(graph, candidate);
+    if (graph.edges.length >= source.edges.length + 2) break;
   }
-  for (const [a, b] of MOTIFS[motif]) join(a, b);
   return { graph, motif };
 }
 
@@ -158,6 +155,7 @@ export function evolveGeneration(
   speed: number,
   anchors: Point[],
   minimumDistance: number,
+  zone?: CompositionZone,
 ): GlyphGeneration {
   const p = MEDIUM_PRESSURES[medium];
   const pressure = speed * (0.55 + 0.45 * p.strokeCost);
@@ -194,23 +192,31 @@ export function evolveGeneration(
       { graph: shortened, change: 'Abbreviated terminal strokes' },
       { graph, change: 'Inherited outline, regularized strokes' },
     ];
-    let bestDistance = -1;
+    let bestScore = -Infinity;
     let selected = candidates[0],
       feature: GlyphFeatures;
     function* alternatives() {
       yield* candidates;
       yield* distinguishingMarks(fused, anchors);
+      const opened = openCrowdedStrokes(graph, components, vocabulary, anchors, zone);
+      if (opened !== graph) {
+        yield { graph: opened, change: 'Opened crowded strokes' };
+        yield* distinguishingMarks(opened, anchors);
+      }
     }
     for (const candidate of alternatives()) {
       const drawing = realizeTopology(candidate.graph, components, vocabulary, anchors);
       const measured = measureGlyph(candidate.graph, drawing, components);
       const distance = Math.min(1, ...accepted.map((old) => glyphDistance(old, measured)));
-      if (distance > bestDistance) {
-        bestDistance = distance;
+      const crowding = spacingPenalty(drawing, zone);
+      const clear = crowding === 0;
+      const score = (clear ? 2 : -crowding) + distance;
+      if (score > bestScore) {
+        bestScore = score;
         selected = candidate;
         feature = measured;
       }
-      if (distance >= minimumDistance) break;
+      if (clear && distance >= minimumDistance) break;
     }
     accepted.push(feature!);
     changes.push(

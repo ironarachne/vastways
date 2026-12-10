@@ -1,3 +1,4 @@
+import { inkFootprint, TEXT_GRID } from './stroke_spacing';
 import type {
   Drawing,
   GlyphComponent,
@@ -7,14 +8,13 @@ import type {
   SelectionReport,
 } from './script_types';
 
-export const DEFAULT_THRESHOLDS: GlyphThresholds = { distinctiveness: 0.22, coherence: 0.68 };
+export const DEFAULT_THRESHOLDS: GlyphThresholds = { distinctiveness: 0.34, coherence: 0.68 };
 
 export function measureGlyph(
   graph: GlyphTopology,
   drawing: Drawing,
   components: GlyphComponent[],
 ): GlyphFeatures {
-  const cells = new Set<number>();
   let vertical = 0,
     length = 0,
     curved = 0,
@@ -37,17 +37,12 @@ export function measureGlyph(
       const distance = Math.hypot(dx, dy);
       length += distance;
       vertical += Math.abs(dy);
-      const steps = Math.max(1, Math.ceil(distance * 32));
-      for (let n = 0; n <= steps; n++) {
-        const x = Math.min(11, Math.floor((a.x + (dx * n) / steps) * 12));
-        const y = Math.min(11, Math.floor((a.y + (dy * n) / steps) * 12));
-        cells.add(y * 12 + x);
-      }
     }
   }
   const edges = graph.edges.length;
-  const occupied = [...cells].sort((a, b) => a - b);
-  const meanX = occupied.reduce((sum, c) => sum + ((c % 12) + 0.5) / 12, 0) / occupied.length;
+  const occupied = inkFootprint(drawing);
+  const meanX =
+    occupied.reduce((sum, c) => sum + ((c % TEXT_GRID) + 0.5) / TEXT_GRID, 0) / occupied.length;
   return {
     cells: occupied,
     edges,
