@@ -54,6 +54,7 @@ export const TOOL_PANELS: ToolPanelRegistry = {
   '/swn/starship': () => import('$components/objects/SwnStarshipGenerator.svelte'),
 
   // Utilities & Reference
+  '/writing-system': () => import('$components/utilities/WritingSystemGenerator.svelte'),
   '/language': () => import('$components/utilities/LanguageGenerator.svelte'),
   '/species-stats': () => import('$components/utilities/SpeciesStatsCalculator.svelte'),
   '/word-generator-cheat-sheet': () =>

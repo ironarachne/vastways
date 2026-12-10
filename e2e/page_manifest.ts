@@ -273,6 +273,13 @@ export const PAGE_MANIFEST: PageEntry[] = [
     kind: 'static',
   },
   {
+    path: '/writing-system',
+    title: 'Writing System Generator | Vastways',
+    heading: 'Writing System Generator',
+    kind: 'generator',
+    outputCheck: 'preview-image',
+  },
+  {
     path: '/language',
     title: 'Language Generator | Vastways',
     heading: 'Language Generator',

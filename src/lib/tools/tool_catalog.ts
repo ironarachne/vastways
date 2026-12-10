@@ -525,6 +525,14 @@ export const TOOL_CATALOG: ToolTypes.Tool[] = [
   }),
 
   // Utilities & Reference
+  defineTool({
+    path: '/writing-system',
+    label: 'Writing System',
+    kind: 'generator',
+    domain: 'utilities',
+    maturity: 'experimental',
+    tags: ['language', 'glyphs', 'worldbuilding'],
+  }),
   // The workshop is deliberately absent. It is a surface rather than an instrument — the bench
   // the tools below are worked on — and this catalog holds instruments; see decision 9 in
   // docs/workshop.md. It is reached from `NAV_DESTINATIONS`, as Projects and the Result Vault are.

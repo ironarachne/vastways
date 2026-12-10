@@ -113,7 +113,13 @@ export async function expectGeneratorOutput(
       ).toBeVisible();
       return;
     case 'preview-image':
-      await expect(page.locator('img[alt*="image"], img[alt*="composite"]').first()).toBeVisible({
+      await expect(
+        page
+          .locator(
+            'img[alt*="image"], img[alt*="composite"], section.main img[src^="data:image/svg+xml"]',
+          )
+          .first(),
+      ).toBeVisible({
         timeout: 30_000,
       });
       return;
