@@ -62,8 +62,8 @@ Two questions that look alike and are not:
 
 `renderer_probe.ts` asks the machine (one `getContext`, one `WEBGL_debug_renderer_info` read, then
 it hands the context straight back). `renderer_decision.ts` turns that plus any override into a
-`RendererDecision`, and holds it for the page session: probed once, dropped a tier if a render
-overruns `RENDER_BUDGET_MS`. `reason` says which of those happened, which is what the settings UI
+`RendererDecision`, and holds it for the page session: probed once, dropped a tier if two consecutive renders
+overrun `RENDER_BUDGET_MS`. `reason` says which of those happened, which is what the settings UI
 shows and what makes a bug report legible.
 
 A lost context is **recoverable**. The renderer holding it is discarded, so the next preview builds

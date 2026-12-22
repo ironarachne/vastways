@@ -156,7 +156,8 @@ Selection stops being a question the user is asked first:
 2. Inspect `WEBGL_debug_renderer_info` → `UNMASKED_RENDERER_WEBGL`. A string containing
    `SwiftShader`, `llvmpipe`, `Software`, or `Microsoft Basic Render` means CPU rasterization, which
    starts the quality tier at `reduced` — it does **not** switch backends.
-3. Time the first render. Over budget drops a tier and remembers.
+3. Time each preview. Two consecutive full-detail renders over 400 ms switch subsequent previews
+   to reduced detail for the session. This allows for an isolated slow shader compilation.
 4. Listen for `webglcontextlost` and re-resolve at runtime.
 
 The manual control stays, demoted to an override for when detection guesses wrong.

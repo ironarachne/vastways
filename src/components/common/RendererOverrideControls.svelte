@@ -5,6 +5,7 @@
     clearRendererContextLoss,
     getRendererDecision,
     invalidateRendererSession,
+    onRendererDecisionChange,
   } from '$lib/renderers/renderer_decision';
   import {
     readRendererPreference,
@@ -36,7 +37,7 @@
     webgl_unavailable: 'this browser cannot run WebGL',
     context_lost: 'the WebGL context was lost',
     software_rasterizer: 'WebGL here is drawn by the CPU, not a GPU',
-    budget_exceeded: 'the first preview took too long to draw',
+    budget_exceeded: 'two previews in a row took too long to draw',
     // Deliberately not "you chose it": one override is enough to make the reason `user_override`,
     // and someone who only picked a backend did not choose the detail level it came with.
     user_override: 'of your override',
@@ -79,6 +80,9 @@
     backendValue = preference.backendOverride ?? 'auto';
     qualityValue = preference.qualityOverride ?? 'auto';
     refreshDecision();
+    return onRendererDecisionChange((next) => {
+      decision = next;
+    });
   });
 </script>
 
@@ -107,7 +111,10 @@
 />
 
 {#if status}
-  <p class="renderer-status">Drawing previews with {status}</p>
+  <p class="renderer-status">
+    {decision?.reason === 'budget_exceeded' ? 'Subsequent previews use' : 'Drawing previews with'}
+    {status}
+  </p>
 {/if}
 
 <style>
