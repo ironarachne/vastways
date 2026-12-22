@@ -17,7 +17,7 @@ import type {
 } from './renderer_decision_types';
 
 /**
- * How long one preview may take before the site stops asking this machine for full quality.
+ * The time budget for one full-quality preview.
  *
  * A preview is a still image someone waits on with nothing else happening, so the budget sits where
  * the wait stops reading as "drawing" and starts reading as "stuck". It is deliberately not a frame
@@ -89,6 +89,20 @@ function resolveAfterContextLoss(
   return { backend: 'canvas2d', quality: decision.quality, reason: 'context_lost' };
 }
 
+const listeners = new Set<(decision: RendererDecision) => void>();
+
+/** Lets mounted controls reflect a tier change made while another preview was drawing. */
+export function onRendererDecisionChange(
+  listener: (decision: RendererDecision) => void,
+): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function notifyDecision(decision: RendererDecision): void {
+  for (const listener of listeners) listener(decision);
+}
+
 let session: RendererSession | undefined;
 let contextLossCount = 0;
 let renderFailed = false;
@@ -115,7 +129,10 @@ function resolveSession(document: Document): RendererSession {
  * after the first the cost is a property read.
  */
 export function getRendererDecision(document: Document): RendererDecision {
-  session ??= resolveSession(document);
+  if (session === undefined) {
+    session = resolveSession(document);
+    notifyDecision(session.decision);
+  }
   return session.decision;
 }
 
@@ -125,21 +142,28 @@ export function getRendererSession(): RendererSession | undefined {
 }
 
 /**
- * Drops this session to `reduced` when a render overruns the budget — unless its owner asked for a
- * quality explicitly, because someone who chose `full` and waits for it is not making a mistake.
+ * Two consecutive slow renders drop the session to reduced detail. An isolated shader compile
+ * or a busy frame can exceed the budget on a machine that normally renders at full detail.
  *
  * Only a `full` render can overrun into a drop: `reduced` is the bottom of the dial, and timing it
  * again would only restate the same decision with a different reason.
  */
 export function recordRenderDuration(milliseconds: number): void {
   if (session === undefined) return;
+  const previousMs = session.lastRenderMs;
   session.lastRenderMs = milliseconds;
 
-  if (milliseconds <= RENDER_BUDGET_MS) return;
+  if (
+    previousMs === undefined ||
+    previousMs <= RENDER_BUDGET_MS ||
+    milliseconds <= RENDER_BUDGET_MS
+  )
+    return;
   if (session.decision.quality !== 'full') return;
   if (readRendererPreference().qualityOverride !== undefined) return;
 
   session.decision = { ...session.decision, quality: 'reduced', reason: 'budget_exceeded' };
+  notifyDecision(session.decision);
 }
 
 /**

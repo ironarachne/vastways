@@ -8,6 +8,7 @@ import {
   invalidateRendererSession,
   noteRendererContextLost,
   noteRendererRenderFailed,
+  onRendererDecisionChange,
   recordRenderDuration,
   resetRendererSession,
   resolveRendererDecision,
@@ -144,11 +145,17 @@ describe('the session', () => {
     });
   });
 
-  it('drops to reduced when a render overruns the budget', () => {
+  it('drops to reduced after two consecutive overruns and notifies mounted controls', () => {
     expect(getRendererDecision(document).quality).toBe('full');
 
+    const listener = vi.fn();
+    const unsubscribe = onRendererDecisionChange(listener);
     recordRenderDuration(RENDER_BUDGET_MS + 1);
+    expect(getRendererDecision(document).quality).toBe('full');
+    recordRenderDuration(RENDER_BUDGET_MS + 1);
+    unsubscribe();
 
+    expect(listener).toHaveBeenCalledExactlyOnceWith(getRendererDecision(document));
     expect(getRendererDecision(document)).toEqual({
       backend: 'webgl',
       quality: 'reduced',
@@ -157,9 +164,11 @@ describe('the session', () => {
     expect(getRendererSession()?.lastRenderMs).toBe(RENDER_BUDGET_MS + 1);
   });
 
-  it('stays at full quality for a render inside the budget', () => {
+  it('stays at full quality when an on-budget render separates two overruns', () => {
     getRendererDecision(document);
+    recordRenderDuration(RENDER_BUDGET_MS + 1);
     recordRenderDuration(RENDER_BUDGET_MS);
+    recordRenderDuration(RENDER_BUDGET_MS + 1);
 
     expect(getRendererDecision(document).quality).toBe('full');
   });
@@ -168,6 +177,7 @@ describe('the session', () => {
     writeQualityOverride('full');
     expect(getRendererDecision(document).quality).toBe('full');
 
+    recordRenderDuration(RENDER_BUDGET_MS * 10);
     recordRenderDuration(RENDER_BUDGET_MS * 10);
 
     expect(getRendererDecision(document).quality).toBe('full');
